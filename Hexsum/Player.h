@@ -1,14 +1,15 @@
 /*
  * Player.h
  *
- *  Created on: Jun 11, 2015
- *      Author: Vitor
- *
  * A player: team color and king.
+ *
+ * Author: Vitor, 2015-06-11
  */
 
 #ifndef HEXSUM_PLAYER_H_
 #define HEXSUM_PLAYER_H_
+
+#include <string>
 
 #include "../GameObject.h"
 
@@ -21,12 +22,14 @@ public:
 		PURPLE
 	};
 
-	Player(Color color);
-	void SetKing(GameObject* king);
+	explicit Player(Color color);
+
+	// "red", "blue", ... as used in asset file names.
+	static std::string ColorName(Color color);
 
 	Color color;
-	// Not owned: the King unit lives in the ArenaState object array.
-	GameObject* king;
+	// Not owned: the King unit lives in the ArenaState object list.
+	GameObject* king = nullptr;
 };
 
 #endif /* HEXSUM_PLAYER_H_ */

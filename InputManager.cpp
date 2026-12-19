@@ -1,116 +1,91 @@
 /*
  * InputManager.cpp
  *
- *  Created on: 23/04/2015
- *      Author: Isaac
+ * Author: Isaac, 2015-04-23
  */
 
 #include "InputManager.h"
 
-//Arrumar os codigo loko
-
-
-InputManager::InputManager() : quitRequested(false), mouseX(0), mouseY(0), updateCounter(0) {
-
-
-	for(int i =0; i < 6; i++)
-		mouseState[i] = mouseUpdate[i] = 0;
-
+InputManager& InputManager::GetInstance() {
+	static InputManager instance;
+	return instance;
 }
 
-InputManager::~InputManager() {
+bool InputManager::ValidButton(int button) {
+	return button >= 0 && button < MOUSE_BUTTON_COUNT;
 }
 
+void InputManager::Update() {
+	float x, y;
+	SDL_GetMouseState(&x, &y);
+	mouseX = static_cast<int>(x);
+	mouseY = static_cast<int>(y);
 
-InputManager& InputManager::GetInstance(){
-	static InputManager inputManager;
-	return inputManager;
-}
+	quitRequested = false;
+	updateCounter++;
 
-void InputManager::Update(){
-
-    SDL_Event event;
-
-    float mx, my;
-    SDL_GetMouseState(&mx, &my);
-    mouseX = (int)mx;
-    mouseY = (int)my;
-
-    quitRequested = false;
-    updateCounter++;
-
-    // SDL_PollEvent retorna 1 se encontrar eventos, zero caso contrário
-    while (SDL_PollEvent(&event)) {
-
-
-
-
-        // Se o evento for quit, setar a flag para terminação
-        if(event.type == SDL_EVENT_QUIT) {
-            quitRequested = true;
-        }
-
-        if(event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
-        	mouseState[event.button.button] = true;
-        	mouseUpdate[event.button.button] = updateCounter;
+	SDL_Event event;
+	while (SDL_PollEvent(&event)) {
+		switch (event.type) {
+		case SDL_EVENT_QUIT:
+			quitRequested = true;
+			break;
+		case SDL_EVENT_MOUSE_BUTTON_DOWN:
+		case SDL_EVENT_MOUSE_BUTTON_UP:
+			if (ValidButton(event.button.button)) {
+				mouseState[event.button.button] = event.type == SDL_EVENT_MOUSE_BUTTON_DOWN;
+				mouseUpdate[event.button.button] = updateCounter;
+			}
+			break;
+		case SDL_EVENT_KEY_DOWN:
+			if (!event.key.repeat) {
+				keyState[event.key.key] = true;
+				keyUpdate[event.key.key] = updateCounter;
+			}
+			break;
+		case SDL_EVENT_KEY_UP:
+			keyState[event.key.key] = false;
+			keyUpdate[event.key.key] = updateCounter;
+			break;
+		default:
+			break;
 		}
-
-		if(event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
-        	mouseState[event.button.button] = false;
-        	mouseUpdate[event.button.button] = updateCounter;
-        }
-
-        if( event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat ) {
-            keyState[event.key.key] = true;
-            keyUpdate[event.key.key] = updateCounter;
-        }
-
-        if( event.type == SDL_EVENT_KEY_UP ) {
-            keyState[event.key.key] = false;
-            keyUpdate[event.key.key] = updateCounter;
-        }
-
-
-    }
-
-
+	}
 }
 
-
-bool InputManager::KeyPress(int key){
-	return keyUpdate[key] == updateCounter && keyState[key];
-
+bool InputManager::KeyPress(int key) const {
+	return IsKeyDown(key) && keyUpdate.count(key) && keyUpdate.at(key) == updateCounter;
 }
 
-bool InputManager::KeyRelease(int key){
-	return keyUpdate[key] == updateCounter && !keyState[key];
+bool InputManager::KeyRelease(int key) const {
+	return !IsKeyDown(key) && keyUpdate.count(key) && keyUpdate.at(key) == updateCounter;
 }
 
-bool InputManager::IsKeyDown(int key){
-	return  keyState[key];
+bool InputManager::IsKeyDown(int key) const {
+	auto it = keyState.find(key);
+	return it != keyState.end() && it->second;
 }
 
-bool InputManager::MousePress(int key){
-	return mouseUpdate[key] == updateCounter && mouseState[key];
+bool InputManager::MousePress(int button) const {
+	return ValidButton(button) && mouseUpdate[button] == updateCounter && mouseState[button];
 }
 
-bool InputManager::MouseRelease(int key){
-	return mouseUpdate[key] == updateCounter && !mouseState[key];
+bool InputManager::MouseRelease(int button) const {
+	return ValidButton(button) && mouseUpdate[button] == updateCounter && !mouseState[button];
 }
 
-bool InputManager::IsMouseDown(int key){
-	return mouseState[key];
+bool InputManager::IsMouseDown(int button) const {
+	return ValidButton(button) && mouseState[button];
 }
 
-int InputManager::GetMouseX(){
+int InputManager::GetMouseX() const {
 	return mouseX;
 }
 
-int InputManager::GetMouseY(){
+int InputManager::GetMouseY() const {
 	return mouseY;
 }
 
-bool InputManager::QuitRequested(){
+bool InputManager::QuitRequested() const {
 	return quitRequested;
 }
-

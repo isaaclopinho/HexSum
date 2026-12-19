@@ -1,71 +1,43 @@
 /*
  * UIElement.cpp
  *
- *  Created on: 12/06/2015
- *      Author: Isaac
+ * Author: Isaac, 2015-06-12
  */
 
 #include "UIElement.h"
 
-using namespace std;
-
-UIElement::UIElement(float x, float y, string str) : sp(str,1,0){
-	box.SetX(x-sp.GetWidth()/2);
-	box.SetY(y-sp.GetHeight()/2);
-	box.SetHeight(sp.GetHeight());
-	box.SetWidth(sp.GetWidth());
+UIElement::UIElement(float x, float y, const std::string& spriteFile) : sprite(spriteFile, 1, 0) {
+	box = Rect(x - sprite.GetWidth() / 2, y - sprite.GetHeight() / 2, sprite.GetWidth(), sprite.GetHeight());
 }
 
-void UIElement::SetSprite(string str){
-	sp.Open(str);
+void UIElement::Update(float /*dt*/) {
 }
 
-Sprite UIElement::GetSprite(){
-	return sp;
+void UIElement::Render() {
+	sprite.Render(box.x, box.y);
 }
 
-float UIElement::GetX(){
-	return box.GetX();
+void UIElement::SetScale(float scale) {
+	sprite.SetScale(scale, scale);
 }
 
-float UIElement::GetY(){
-	return box.GetY();
+float UIElement::GetX() const {
+	return box.x;
 }
 
-float UIElement::GetWidth(){
-	return box.GetWidth();
+float UIElement::GetY() const {
+	return box.y;
 }
 
-float UIElement::GetHeight(){
-	return box.GetHeight();
+float UIElement::GetWidth() const {
+	return box.w;
 }
 
-void UIElement::SetPos(float x, float y){
-	box.SetX(x);
-	box.SetY(y);
+float UIElement::GetHeight() const {
+	return box.h;
 }
 
-void UIElement::SetScale(float scale){
-	sp.SetScaleX(scale);
-	sp.SetScaleY(scale);
-}
-
-void UIElement::Update(float dt){
-
-}
-
-void UIElement::Render(){
-	sp.Render(box.GetX(), box.GetY(), 0);
-}
-
-bool UIElement::IsDead(){
-	return false;
-}
-
-bool UIElement::Is(string str){
-	return str == "UIElement";
-}
-
-void UIElement::NotifyCollision(GameObject& go){
-
+void UIElement::SetPos(float x, float y) {
+	box.x = x;
+	box.y = y;
 }

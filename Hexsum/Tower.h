@@ -1,10 +1,9 @@
 /*
  * Tower.h
  *
- *  Created on: Jul 12, 2015
- *      Author: Vitor
- *
  * Capturable tower: gives its owner one mana per king turn.
+ *
+ * Author: Vitor, 2015-07-12
  */
 
 #ifndef HEXSUM_TOWER_H_
@@ -19,23 +18,24 @@
 
 class Tower : public GameObject {
 public:
-	Tower(Hex* hex);
+	explicit Tower(Hex* hex);
 
 	void Update(float dt) override;
 	void Render() override;
 	bool IsDead() override;
 	void NotifyCollision(GameObject& other) override;
-	bool Is(std::string type) override;
+	bool Is(const std::string& type) const override;
 
 	void BeCaptured(Player* player);
 
 	Hex* location;
-	Player* owner;
+	// Not owned. nullptr while nobody has captured the tower.
+	Player* owner = nullptr;
 
 private:
-	Sprite sp;
-	Sprite bandeira;
-	bool animating;
+	Sprite sprite;
+	Sprite flag;
+	bool animatingFlag = false;
 };
 
 #endif /* HEXSUM_TOWER_H_ */

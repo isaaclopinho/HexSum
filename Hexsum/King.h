@@ -1,37 +1,37 @@
 /*
  * King.h
  *
- *  Created on: Jun 23, 2015
- *      Author: Vitor
- *
  * The player's king. Gains mana from towers and summons units with it.
+ * Losing the king loses the match.
+ *
+ * Author: Vitor, 2015-06-23
  */
 
 #ifndef HEXSUM_KING_H_
 #define HEXSUM_KING_H_
 
-#include <memory>
 #include <string>
 
-#include "SummonManager.h"
 #include "Unit.h"
 
 class King : public Unit {
 public:
 	King(Hex* hex, Player* player, int initialMana);
 
-	void BeginTurnSetup() override;
-	bool Is(std::string type) override;
 	void Update(float dt) override;
-	void PrepareSpecialAbility() override;
-	void PerformSpecialAbility(Hex* hex) override;
-	void ShowSummonRange();
+	void BeginTurnSetup() override;
+	bool Is(const std::string& type) const override;
 
 	int mana;
-	std::unique_ptr<SummonManager> summonManager;
+
+protected:
+	void PrepareSpecialAbility() override;
+	void PerformSpecialAbility(Hex* hex) override;
 
 private:
-	Sound sound_invocacao;
+	void ShowSummonRange();
+
+	Sound summonSound;
 };
 
 #endif /* HEXSUM_KING_H_ */

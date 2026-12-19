@@ -1,10 +1,9 @@
 /*
  * Image.h
  *
- *  Created on: 12/06/2015
- *      Author: Isaac
- *
  * Static UI image.
+ *
+ * Author: Isaac, 2015-06-12
  */
 
 #ifndef HEXSUM_IMAGE_H_
@@ -16,7 +15,7 @@
 
 class Image : public UIElement {
 public:
-	Image(int x, int y, std::string str);
+	Image(int x, int y, const std::string& file);
 };
 
 #endif /* HEXSUM_IMAGE_H_ */

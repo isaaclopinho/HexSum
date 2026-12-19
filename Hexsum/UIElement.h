@@ -1,10 +1,9 @@
 /*
  * UIElement.h
  *
- *  Created on: 12/06/2015
- *      Author: Isaac
+ * Base class for HUD and menu elements: a sprite centered on a position.
  *
- * Base class for HUD/menu elements: a sprite centered on a position.
+ * Author: Isaac, 2015-06-12
  */
 
 #ifndef HEXSUM_UIELEMENT_H_
@@ -12,34 +11,29 @@
 
 #include <string>
 
-#include "../GameObject.h"
+#include "../Geometry.h"
 #include "../Sprite.h"
 
 class UIElement {
-protected:
-	Sprite sp;
-	Rect box;
-
 public:
-	UIElement(float x, float y, std::string str);
-	// Deleted through UIElement pointers (State::UIArray): must be virtual.
+	// (x, y) is the center of the element.
+	UIElement(float x, float y, const std::string& spriteFile);
 	virtual ~UIElement() = default;
 
-	void SetSprite(std::string sp);
-	Sprite GetSprite();
-
-	float GetX();
-	float GetY();
-	float GetHeight();
-	float GetWidth();
-
-	void SetPos(float x, float y);
-	virtual void SetScale(float scale);
 	virtual void Update(float dt);
 	virtual void Render();
-	bool IsDead();
-	void NotifyCollision(GameObject& other);
-	bool Is(std::string type);
+	virtual void SetScale(float scale);
+
+	float GetX() const;
+	float GetY() const;
+	float GetWidth() const;
+	float GetHeight() const;
+	// Moves the top-left corner.
+	void SetPos(float x, float y);
+
+protected:
+	Sprite sprite;
+	Rect box;
 };
 
 #endif /* HEXSUM_UIELEMENT_H_ */

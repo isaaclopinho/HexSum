@@ -1,45 +1,44 @@
 /*
  * Sound.cpp
  *
- *  Created on: 23/05/2015
- *      Author: Isaac
+ * Author: Isaac, 2015-05-23
  */
 
 #include "Sound.h"
-#include "Resources.h"
+
 #include "Game.h"
+#include "Resources.h"
 
-Sound::Sound() : audio(NULL), track(NULL) {
-}
-
-Sound::Sound(std::string file) : audio(NULL), track(NULL) {
+Sound::Sound(const std::string& file) {
 	Open(file);
 }
 
-void Sound::Open(std::string file){
+void Sound::Open(const std::string& file) {
 	audio = Resources::GetSound(file);
 }
 
-
-void Sound::Play(int times){
-	if(audio == NULL)
+void Sound::Play(int extraLoops) {
+	if (audio == nullptr) {
 		return;
+	}
 	track = Game::GetInstance()->AcquireSoundTrack();
-	if(track == NULL)
+	if (track == nullptr) {
 		return;
+	}
 	MIX_SetTrackAudio(track, audio);
 	SDL_PropertiesID options = SDL_CreateProperties();
-	SDL_SetNumberProperty(options, MIX_PROP_PLAY_LOOPS_NUMBER, times);
+	SDL_SetNumberProperty(options, MIX_PROP_PLAY_LOOPS_NUMBER, extraLoops);
 	MIX_PlayTrack(track, options);
 	SDL_DestroyProperties(options);
 }
 
-void Sound::Stop(){
+void Sound::Stop() {
 	// The track may have been reused by another sound since we played it.
-	if(track != NULL && MIX_GetTrackAudio(track) == audio)
+	if (track != nullptr && MIX_GetTrackAudio(track) == audio) {
 		MIX_StopTrack(track, 0);
+	}
 }
 
-bool Sound::IsOpen(){
-	return audio != NULL;
+bool Sound::IsOpen() const {
+	return audio != nullptr;
 }

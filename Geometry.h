@@ -1,59 +1,40 @@
 /*
  * Geometry.h
  *
- * Basic 2D geometry: axis-aligned rectangles and points.
+ * Basic 2D geometry value types.
+ *
+ * Author: Isaac
  */
 
 #ifndef GEOMETRY_H_
 #define GEOMETRY_H_
 
-class Point;
+struct Point {
+	float x = 0;
+	float y = 0;
 
-class Rect {
-public:
-	float x;
-	float y;
-	float w;
-	float h;
+	Point() = default;
+	Point(float x, float y);
 
-	Rect();
-	Rect(float, float, float, float);
-
-	void SetX(float);
-	void SetY(float);
-	void SetWidth(float);
-	void SetHeight(float);
-
-	float GetX();
-	float GetY();
-	float GetWidth();
-	float GetHeight();
-
-	Rect* SumRect(Point, Rect);
-	Point CenterRect() const;
-	float Distance(Rect, Rect);
-	bool IsInside(float, float);
-};
-
-class Point {
-public:
-	float x;
-	float y;
-
-	Point();
-	Point(float, float);
-
-	void setX(float);
-	void setY(float);
-
-	float getX();
-	float getY();
-
-	float Distance(Point, Point);
-	Point* SumPoint(Point, Point);
-	float InclinacaoReta(Point, Point);
 	Point operator+(const Point& rhs) const;
 	Point operator-(const Point& rhs) const;
+
+	static float Distance(const Point& a, const Point& b);
+};
+
+struct Rect {
+	float x = 0;
+	float y = 0;
+	float w = 0;
+	float h = 0;
+
+	Rect() = default;
+	Rect(float x, float y, float w, float h);
+
+	Point Center() const;
+	bool Contains(float px, float py) const;
+
+	static float Distance(const Rect& a, const Rect& b);
 };
 
 #endif /* GEOMETRY_H_ */

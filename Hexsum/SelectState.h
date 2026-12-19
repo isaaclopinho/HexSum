@@ -1,58 +1,79 @@
 /*
  * SelectState.h
  *
- *  Created on: 11/07/2015
- *      Author: Thiago
+ * Pre-match screen: player 1 picks a king, then player 2, then the arena.
  *
- * Pre-match screen: each player picks a king, then the arena is chosen.
+ * Author: Thiago, 2015-07-11
  */
 
 #ifndef HEXSUM_SELECTSTATE_H_
 #define HEXSUM_SELECTSTATE_H_
 
 #include <memory>
+#include <optional>
+#include <string>
+#include <vector>
 
 #include "../Geometry.h"
 #include "../Sprite.h"
 #include "../State.h"
 #include "../Text.h"
-#include "../Timer.h"
 #include "Image.h"
-#include "StateData.h"
+#include "MatchSettings.h"
+#include "Player.h"
 
 class SelectState : public State {
-private:
-	Sprite bg;
-	Sprite rei1, rei2, rei3, rei4, rei1col, rei2col, rei3col, rei4col;
-	Sprite campo1, campo2, campo3, campo4;
-	Sprite sombra_anim;
-	Image cortina_fundo, cortina_esquerda, cortina_direita, sombra_cima, sombra_baixo;
-	Image campo1min, campo2min, campo4min;
-	int xRei1, xRei2, xRei3, xRei4, yRei1, yRei2, yRei3, yRei4;
-	int xCampo1, xCampo2, xCampo3, xCampo4, yCampo1, yCampo2, yCampo3, yCampo4;
-	static int vez, escolhaRei1, escolhaRei2, escolhaCampo;
-	Rect boxRei1, boxRei2, boxRei3, boxRei4, boxCampo1, boxCampo2, boxCampo3, boxCampo4;
-	static StateData stateData;
-	Timer timer;
-	bool restartTimer;
-	std::unique_ptr<Text> text1, text2, text4;
-
 public:
 	SelectState();
 
 	void Update(float dt) override;
 	void Render() override;
-	void Pause() override;
-	void Resume() override;
 
-	void OnClick();
-	void MoveCortina(float vel);
-	int GetCampo();
-	int GetRei1();
-	int GetRei2();
-	void RenderRei();
-	void RenderCampoMiniatura();
-	static void NextState();
+private:
+	enum Step {
+		PICK_KING_1,
+		PICK_KING_2,
+		PICK_ARENA
+	};
+
+	struct KingStatue {
+		Player::Color color;
+		Sprite statue;   // not chosen
+		Sprite colored;  // chosen
+		float x;
+		Rect box;        // clickable area
+	};
+
+	struct ArenaMarker {
+		std::optional<ArenaType> arena;  // empty: arena not available
+		Sprite sprite;
+		Rect box;
+	};
+
+	void AddKing(Player::Color color, float x, float y, bool clickRightHalf);
+	void AddMarker(std::optional<ArenaType> arena, float x, float y);
+	void HandleClick();
+	void OpenCurtains(float speed);
+	// "Select" button: confirms the current step.
+	void Confirm();
+	bool IsChosen(Player::Color color) const;
+
+	Sprite background;
+	Image curtains;
+	Image curtainLeft;
+	Image curtainRight;
+	Image shadowTop;
+	Image shadowBottom;
+	std::vector<KingStatue> kings;
+	std::vector<ArenaMarker> markers;
+	std::unique_ptr<Text> forestName;
+	std::unique_ptr<Text> iceName;
+	std::unique_ptr<Text> castleName;
+
+	Step step = PICK_KING_1;
+	std::optional<Player::Color> king1;
+	std::optional<Player::Color> king2;
+	std::optional<ArenaType> arena;
 };
 
 #endif /* HEXSUM_SELECTSTATE_H_ */

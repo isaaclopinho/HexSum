@@ -1,112 +1,100 @@
+/*
+ * Text.cpp
+ *
+ * Author: Isaac, 2015-05-24
+ */
+
 #include "Text.h"
 
-#include <iostream>
-
-#include "Resources.h"
-#include "Game.h"
 #include "Color.h"
+#include "Game.h"
+#include "Resources.h"
 
-Text::Text(std::string fontFile, int fontSize, TextStyle style, std::string text, SDL_Color color, int x, int y){
-	this->fontSize = fontSize;
-	this->style = style;
-	this->text = text;
-    this->font = Resources::GetFont(fontFile, fontSize);
-    this->texture = NULL;
-    this->color = color;
-    if(font != NULL){
-    	RemakeTexture();
-    }
-    box.x = x;
-    box.y = y;
+Text::Text(const std::string& fontFile, int fontSize, TextStyle style, const std::string& text,
+           SDL_Color color, int x, int y)
+	: fontFile(fontFile), fontSize(fontSize), text(text), style(style), color(color) {
+	font = Resources::GetFont(fontFile, fontSize);
+	box.x = x;
+	box.y = y;
+	RemakeTexture();
 }
 
-Text::~Text(){
-	if(texture != NULL)
+Text::~Text() {
+	if (texture != nullptr) {
 		SDL_DestroyTexture(texture);
-}
-
-void Text::RemakeTexture(){
-	if(texture != NULL)
-		SDL_DestroyTexture(texture);
-	SDL_Surface* aux = nullptr;
-
-	switch(style){
-	case SOLID:
-		aux = TTF_RenderText_Solid(font, text.c_str(), 0, color);
-		break;
-	case SHADED:
-		aux = TTF_RenderText_Shaded(font, text.c_str(), 0, color, Color::GetColor(0,0,0,0));
-		break;
-	case BLENDED:
-		aux = TTF_RenderText_Blended(font, text.c_str(), 0, color);
-	    break;
 	}
+}
 
-	texture = NULL;
+void Text::RemakeTexture() {
+	if (texture != nullptr) {
+		SDL_DestroyTexture(texture);
+		texture = nullptr;
+	}
 	box.w = 0;
 	box.h = 0;
-	if(aux == NULL){
-		std::cout << SDL_GetError() << std::endl;
+	if (font == nullptr) {
 		return;
 	}
 
-	texture = SDL_CreateTextureFromSurface(Game::GetInstance()->GetRenderer(), aux);
-	box.w = aux->w;
-	box.h = aux->h;
-	SDL_DestroySurface(aux);
-
-}
-
-void Text::Render(int cameraX, int cameraY){
-	if(texture != NULL){
-		SDL_FRect pos, rect;
-		pos.x = box.x - cameraX;
-		pos.y = box.y - cameraY;
-		pos.w = box.w;
-		pos.h = box.h;
-
-		rect.x = 0;
-		rect.y = 0;
-		rect.w = box.w;
-		rect.h = box.h;
-
-		SDL_RenderTexture(Game::GetInstance()->GetRenderer(), texture, &rect, &pos);
+	SDL_Surface* surface = nullptr;
+	switch (style) {
+	case TextStyle::SOLID:
+		surface = TTF_RenderText_Solid(font, text.c_str(), 0, color);
+		break;
+	case TextStyle::SHADED:
+		surface = TTF_RenderText_Shaded(font, text.c_str(), 0, color, Color::Make(0, 0, 0, 0));
+		break;
+	case TextStyle::BLENDED:
+		surface = TTF_RenderText_Blended(font, text.c_str(), 0, color);
+		break;
 	}
+	if (surface == nullptr) {
+		SDL_Log("Text: %s", SDL_GetError());
+		return;
+	}
+
+	texture = SDL_CreateTextureFromSurface(Game::GetInstance()->GetRenderer(), surface);
+	box.w = surface->w;
+	box.h = surface->h;
+	SDL_DestroySurface(surface);
 }
 
-
-
-void Text::SetPos(int x, int y, bool centerX, bool centerY){
-	if(centerX)
-		box.x = x - box.w/2;
-	else
-		box.x = x;
-	if(centerY)
-		box.y = y - box.h/2;
-	else
-		box.y = y;
+void Text::Render(int cameraX, int cameraY) {
+	if (texture == nullptr) {
+		return;
+	}
+	SDL_FRect source = { 0, 0, static_cast<float>(box.w), static_cast<float>(box.h) };
+	SDL_FRect destination = { static_cast<float>(box.x - cameraX), static_cast<float>(box.y - cameraY),
+	                          static_cast<float>(box.w), static_cast<float>(box.h) };
+	SDL_RenderTexture(Game::GetInstance()->GetRenderer(), texture, &source, &destination);
 }
 
-void Text::SetColor(SDL_Color color){
+void Text::SetPos(int x, int y, bool centerX, bool centerY) {
+	box.x = centerX ? x - box.w / 2 : x;
+	box.y = centerY ? y - box.h / 2 : y;
+}
+
+void Text::SetText(const std::string& text) {
+	this->text = text;
+	RemakeTexture();
+}
+
+void Text::SetColor(SDL_Color color) {
 	this->color = color;
 	RemakeTexture();
 }
 
-void Text::SetFontSize(int fontSize){
-	this->fontSize = fontSize;
-	RemakeTexture();
-}
-
-void Text::SetStyle(TextStyle style){
+void Text::SetStyle(TextStyle style) {
 	this->style = style;
 	RemakeTexture();
 }
 
-void Text::SetText(std::string text){
-	this->text = text;
+void Text::SetFontSize(int fontSize) {
+	this->fontSize = fontSize;
+	font = Resources::GetFont(fontFile, fontSize);
 	RemakeTexture();
 }
 
-std::string Text::GetText(){
+const std::string& Text::GetText() const {
 	return text;
 }

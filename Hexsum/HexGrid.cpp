@@ -1,119 +1,103 @@
 /*
-/*
  * HexGrid.cpp
  *
- *  Created on: May 31, 2015
- *      Author: Vitor
+ * Author: Vitor, 2015-05-31
  */
 
 #include "HexGrid.h"
+
 #include <algorithm>
 #include <cstdlib>
 
-using namespace std;
+namespace {
 
-vector<Hex> HexGrid::hex_directions;
+struct Offset {
+	int q;
+	int r;
+};
 
-HexGrid::HexGrid(int _n, int _m) : n(_n), m(_m), invalidHex(30, 30) {
-	PopulateGrid();
-	// Static: shared by every grid, so fill it only once.
-	if (hex_directions.empty()) {
-		hex_directions.emplace_back(Hex(1,0));
-		hex_directions.emplace_back(Hex(1,-1));
-		hex_directions.emplace_back(Hex(0,-1));
-		hex_directions.emplace_back(Hex(-1,0));
-		hex_directions.emplace_back(Hex(-1,1));
-		hex_directions.emplace_back(Hex(0,1));
+constexpr Offset DIRECTIONS[HexGrid::DIRECTION_COUNT] = {
+	{ 1, 0 }, { 1, -1 }, { 0, -1 }, { -1, 0 }, { -1, 1 }, { 0, 1 }
+};
+
+} // namespace
+
+HexGrid::HexGrid(int n, int m) : n(n), m(m), invalidHex(30, 30) {
+	Populate();
+}
+
+void HexGrid::Populate() {
+	int rowLength = n;
+	int remainingRepeats = n - m;
+	bool reachedLimit = false;
+	for (int i = 0; i < n + m - 1; i++) {
+		int offset = (i >= n) ? n - 1 : i;
+		for (int j = 0; j < rowLength; j++) {
+			hexagons.emplace_back(j - offset, i - ((n + m) / 2 - 1));
+		}
+		if (rowLength <= n + m - 1 && !reachedLimit) {
+			rowLength++;
+			if (rowLength == n + m - 1) {
+				reachedLimit = true;
+			}
+		} else {
+			if (remainingRepeats <= 0) {
+				rowLength--;
+			}
+			remainingRepeats--;
+		}
 	}
 }
-bool HexGrid::HexValido(Hex hex) {
-	if (hex.GetQ() > (n-1) || hex.GetQ() < -(n-1))
+
+bool HexGrid::IsValid(int q, int r) const {
+	if (q > n - 1 || q < -(n - 1)) {
 		return false;
-	else {
-		if (hex.GetR() >= max(-m-hex.GetQ(), -m) && hex.GetR() <= min(m-hex.GetQ(), m))
-			return true;
-		else
-			return false;
 	}
-}
-void HexGrid::PopulateGrid() {
-	int k = n;
-    int vezesQueRepete = n - m;
-    int delimitador;
-    bool chegouLimite = false;
-    for (int i = 0; i < n+m-1; i++) {
-    	for (int j = 0; j < k; j++) {
-    		delimitador=i;
-    		if (i >= n)
-    			delimitador = n - 1;
-    		hexagons.emplace_back(Hex(j-delimitador, i-((n+m)/2-1)));
-    		}
-    		if (k<=n+m-1 && !chegouLimite) {
-    			k++;
-            if (k==n+m-1)
-            	chegouLimite=true;
-    		}
-            else {
-            	if (vezesQueRepete <= 0) {
-            		k--;
-            }
-            vezesQueRepete--;
-        }
-    }
+	return r >= std::max(-m - q, -m) && r <= std::min(m - q, m);
 }
 
-void HexGrid::UnHighlightAll() {
-	for (int i=0; i < (int) hexagons.size() ; i++) {
-		hexagons[i].UnHighlight();
+int HexGrid::RowOffset(int r) const {
+	int offset = 0;
+	for (int row = r; row > -m; row--) {
+		offset += std::abs(std::abs(m) - std::abs(row));
 	}
-}
-Hex& HexGrid::GetNeighbor(Hex hex, int direction) {
-	Hex _hex = Hex_Add(hex_directions[direction], hex);
-	return At(_hex.GetQ(), _hex.GetR());
-}
-
-Hex HexGrid::Hex_Add(Hex a, Hex b) {
-    return Hex(a.GetQ() + b.GetQ(), a.GetR() + b.GetR());
-}
-
-Hex& HexGrid::At(int indice) {
-	return hexagons[indice];
+	return offset;
 }
 
 Hex& HexGrid::At(int q, int r) {
-	if (HexValido(Hex(q, r)))
-		return hexagons[n*(m+r) + RecursivaBR(m, r) + max(r, 0) + q];
-
-	// Off the board. This used to return a reference to a local variable,
-	// so callers read and wrote freed stack memory (random crashes near the
-	// board edges). Return a member instead, reset to "blocked, nothing on
-	// it" in case a caller changed it.
+	if (IsValid(q, r)) {
+		return hexagons[n * (m + r) + RowOffset(r) + std::max(r, 0) + q];
+	}
+	// Off the board: a member, reset to "blocked, nothing on it" in case a
+	// caller changed it. (Returning a local here used to corrupt memory.)
 	invalidHex.isEmpty = false;
 	invalidHex.isTower = false;
-	invalidHex.unit = NULL;
-	invalidHex.tower = NULL;
+	invalidHex.unit = nullptr;
+	invalidHex.tower = nullptr;
 	return invalidHex;
 }
 
-int HexGrid::size() {
-	return hexagons.size();
+Hex& HexGrid::At(int index) {
+	return hexagons[index];
 }
 
-int HexGrid::RecursivaBR(int b, int r) {
-	if (r == -b)
-		return 0;
-	return abs(abs(b)-abs(r)) + RecursivaBR(b, r-1);
+Hex& HexGrid::GetNeighbor(const Hex& hex, int direction) {
+	const Offset& offset = DIRECTIONS[direction];
+	return At(hex.GetQ() + offset.q, hex.GetR() + offset.r);
 }
 
-void HexGrid::GridRender(){
-	for (int i=0; i < (int) hexagons.size() ; i++) {
-		hexagons[i].Render();
+int HexGrid::Size() const {
+	return static_cast<int>(hexagons.size());
+}
+
+void HexGrid::Render() {
+	for (Hex& hex : hexagons) {
+		hex.Render();
 	}
-
 }
 
-void HexGrid::GridUpdate(){
-	for (int i=0; i < (int) hexagons.size() ; i++) {
-		hexagons[i].Update();
+void HexGrid::UnhighlightAll() {
+	for (Hex& hex : hexagons) {
+		hex.Unhighlight();
 	}
 }

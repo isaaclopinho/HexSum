@@ -3,6 +3,8 @@
  *
  * A sprite animation played at a fixed position, optionally removed after
  * timeLimit seconds.
+ *
+ * Author: Isaac
  */
 
 #ifndef STILLANIMATION_H_
@@ -15,22 +17,21 @@
 #include "Timer.h"
 
 class StillAnimation : public GameObject {
-private:
-	Timer endTimer;
-
-	Sprite sp;
-	float timeLimit;
-	bool oneTimeOnly;
-
 public:
-	StillAnimation(float x, float y, float rotation, Sprite sprite, float timeLimit, bool ends);
-	~StillAnimation() override;
+	// (x, y) is the center of the animation.
+	StillAnimation(float x, float y, float rotation, const Sprite& sprite, float timeLimit, bool oneTimeOnly);
 
 	void Update(float dt) override;
 	void Render() override;
 	bool IsDead() override;
 	void NotifyCollision(GameObject& other) override;
-	bool Is(std::string type) override;
+	bool Is(const std::string& type) const override;
+
+private:
+	Timer endTimer;
+	Sprite sprite;
+	float timeLimit;
+	bool oneTimeOnly;
 };
 
 #endif /* STILLANIMATION_H_ */

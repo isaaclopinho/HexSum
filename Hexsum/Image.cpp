@@ -1,16 +1,10 @@
 /*
  * Image.cpp
  *
- *  Created on: 12/06/2015
- *      Author: Isaac
+ * Author: Isaac, 2015-06-12
  */
 
 #include "Image.h"
 
-using namespace std;
-
-
-Image::Image(int x, int y, string str) : UIElement(x,y,str) {
-
-
+Image::Image(int x, int y, const std::string& file) : UIElement(x, y, file) {
 }

@@ -1,8 +1,7 @@
 /*
  * WinState.cpp
  *
- *  Created on: 13/07/2015
- *      Author: Isaac
+ * Author: Isaac, 2015-07-13
  */
 
 #include "WinState.h"
@@ -10,44 +9,40 @@
 #include "../Color.h"
 #include "../Game.h"
 #include "../InputManager.h"
+#include "Constants.h"
 #include "MenuState.h"
 
-using namespace std;
+namespace {
 
+// Highest key code checked by "press any key".
+constexpr int ANY_KEY_LIMIT = 300;
 
-WinState::WinState(string texto): bg("img/fundo_preto.jpg",1,0)  {
-	text = texto;
-	text2 = std::make_unique<Text>("font/mask.ttf", 80, TextStyle::BLENDED, text, Color::GetColor(255,255,255,0), 450, 330);
+} // namespace
 
+WinState::WinState(const std::string& winnerText) : background("img/black_background.jpg", 1, 0) {
+	this->winnerText = std::make_unique<Text>(Constants::FONT, 80, TextStyle::BLENDED, winnerText,
+	                                          Color::Make(255, 255, 255, 0), 450, 330);
 }
 
-void WinState::Render(){
-	bg.Render(0, 0, 0);
-	text2->Render(0,0);
-	RenderArray();
-	RenderUIArray();
-}
-
-void WinState::Resume(){
-
-}
-
-void WinState::Pause(){
-
-}
-
-void WinState::Update(float dt){
-	if (InputManager::GetInstance().KeyPress(ESCAPE_KEY) || InputManager::GetInstance().QuitRequested()) {
+void WinState::Update(float dt) {
+	const InputManager& input = InputManager::GetInstance();
+	if (input.KeyPress(ESCAPE_KEY)) {
 		quitRequested = true;
+		return;
 	}
-
-	for(int i=0; i<300; i++) {
-		if (InputManager::GetInstance().KeyPress(i)) {
+	for (int key = 0; key < ANY_KEY_LIMIT; key++) {
+		if (input.KeyPress(key)) {
 			Game::GetInstance()->ChangeState(new MenuState());
 			break;
 		}
 	}
+	UpdateObjects(dt);
+	UpdateUIElements(dt);
+}
 
-	UpdateArray(dt);
-	UpdateUIArray(dt);
+void WinState::Render() {
+	background.Render(0, 0);
+	winnerText->Render();
+	RenderObjects();
+	RenderUIElements();
 }

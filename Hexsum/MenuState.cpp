@@ -1,8 +1,7 @@
 /*
  * MenuState.cpp
  *
- *  Created on: 12/06/2015
- *      Author: Isaac
+ * Author: Isaac, 2015-06-12
  */
 
 #include "MenuState.h"
@@ -11,43 +10,36 @@
 #include "../InputManager.h"
 #include "SelectState.h"
 
-using namespace std;
+namespace {
 
-MenuState::MenuState() : bg("img/fundo.png",1,0){
-	if (!musicMenu.IsOpen()) {
-		musicMenu.Open("music/Menu_musica.mp3");
-		musicMenu.Play(-1);
-		musicMenu.SetVolume(80);
-	}
+// Highest key code checked by "press any key".
+constexpr int ANY_KEY_LIMIT = 300;
 
+} // namespace
+
+MenuState::MenuState() : background("img/menu_background.png", 1, 0), music("music/menu.mp3") {
+	music.Play(-1);
+	music.SetVolume(80);
 }
 
-void MenuState::Render(){
-	bg.Render(0, 0, 0);
-	RenderArray();
-	RenderUIArray();
-}
-
-void MenuState::Resume(){
-
-}
-
-void MenuState::Pause(){
-
-}
-
-void MenuState::Update(float dt){
-	if (InputManager::GetInstance().KeyPress(ESCAPE_KEY) || InputManager::GetInstance().QuitRequested()) {
+void MenuState::Update(float dt) {
+	const InputManager& input = InputManager::GetInstance();
+	if (input.KeyPress(ESCAPE_KEY)) {
 		quitRequested = true;
+		return;
 	}
-
-	for(int i=0; i<300; i++) {
-		if (InputManager::GetInstance().KeyPress(i)) {
+	for (int key = 0; key < ANY_KEY_LIMIT; key++) {
+		if (input.KeyPress(key)) {
 			Game::GetInstance()->Push(new SelectState());
 			break;
 		}
 	}
+	UpdateObjects(dt);
+	UpdateUIElements(dt);
+}
 
-	UpdateArray(dt);
-	UpdateUIArray(dt);
+void MenuState::Render() {
+	background.Render(0, 0);
+	RenderObjects();
+	RenderUIElements();
 }

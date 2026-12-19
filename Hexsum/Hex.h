@@ -1,14 +1,15 @@
 /*
  * Hex.h
  *
- *  Created on: May 31, 2015
- *      Author: Vitor
+ * One cell of the hexagonal grid, in axial coordinates (q, r).
  *
- * One cell of the hexagonal grid (axial coordinates q, r).
+ * Author: Vitor, 2015-05-31
  */
 
 #ifndef HEXSUM_HEX_H_
 #define HEXSUM_HEX_H_
+
+#include <string>
 
 #include "../GameObject.h"
 #include "../Geometry.h"
@@ -16,50 +17,53 @@
 
 class Hex {
 public:
-	enum Cor {
-		VERMELHO,
-		AZUL,
-		VERDE,
-		ROXO,
-		BEGE,
-		AMARELO,
-		PADRAO,
-		CIANO,
-		LARANJA,
-		VERDECLARO
+	enum Color {
+		RED,
+		BLUE,
+		GREEN,
+		PURPLE,
+		BEIGE,
+		YELLOW,
+		DEFAULT,
+		CYAN,
+		ORANGE,
+		LIGHT_GREEN
 	};
 
 	Hex(int q, int r);
 
-	int GetQ();
-	int GetR();
-	int GetS();
+	int GetQ() const;
+	int GetR() const;
+	int GetS() const;
+
 	void Render();
-	void Update();
+	void Highlight(Color newColor);
+	// Back to originalColor.
+	void Unhighlight();
+	void SetOriginalHeight(float newHeight);
 
-	bool operator==(const Hex& a);
-	bool operator!=(const Hex& a);
+	bool isEmpty = true;
+	bool isTower = false;
+	// Not owned: the unit/tower standing on this hex, if any.
+	GameObject* unit = nullptr;
+	GameObject* tower = nullptr;
 
-	void Highlight(Cor cor);
-	void UnHighlight();
-	void SetOriginalHeight(int altura);
+	Color color = DEFAULT;
+	Color originalColor = DEFAULT;
+	// Vertical offset when drawn (negative = raised).
+	float height = 0;
+	float originalHeight = 0;
 
-	bool isEmpty;
-	bool isTower;
 	Point center;
-	Cor originalColor;
-	Cor color;
+	// Clickable area.
 	Rect box;
 
-	// Not owned: the unit/tower standing on this hex, if any.
-	GameObject* unit;
-	GameObject* tower;
-	float height;
-	float originalHeight;
-	Sprite sp;
-
 private:
-	const int q, r;
+	static std::string SpriteFile(Color color);
+
+	int q;
+	int r;
+	Sprite sprite;
 };
 
 #endif /* HEXSUM_HEX_H_ */

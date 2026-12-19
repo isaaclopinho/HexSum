@@ -1,15 +1,15 @@
 /*
  * Unit.h
  *
- *  Created on: Jun 2, 2015
- *      Author: Vitor
- *
  * Base class for every piece on the board (king, soldier, archer, cleric).
+ *
+ * Author: Vitor, 2015-06-02
  */
 
 #ifndef HEXSUM_UNIT_H_
 #define HEXSUM_UNIT_H_
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -21,11 +21,7 @@
 
 class Unit : public GameObject {
 public:
-	enum UnitState {
-		IDLE,
-		SELECTED
-	};
-	enum UnitType {
+	enum AttackType {
 		MELEE,
 		RANGED
 	};
@@ -35,7 +31,7 @@ public:
 		PASS,
 		SPECIAL_ABILITY
 	};
-	enum AnimationType {
+	enum Animation {
 		RESTING,
 		MOVING,
 		ATTACKING,
@@ -50,55 +46,70 @@ public:
 	void Render() override;
 	bool IsDead() override;
 	void NotifyCollision(GameObject& other) override;
-	bool Is(std::string type) override = 0;
 
-	void MoveTo(Hex* hex);
-	void EndTurn();
 	virtual void BeginTurnSetup();
-	void ShowMovimentRange();
-	void ShowAttackRange();
+	// Shows the options of an action (e.g. move range); PASS acts at once.
 	void ActionIntent(Action action);
-	void ActionSetup();
 	void TakeAction(Action action, Hex* hex);
-	void MoveTowardHex(Hex* hex);
-	virtual void SetAnimacao(AnimationType animationType);
-	void AttackUnit(Unit* unit);
 	void ReceiveDamage(int damage);
-	virtual void PrepareSpecialAbility();
-	virtual void PerformSpecialAbility(Hex* hex);
-	void CaptureTower(Hex* hex);
-	std::string GetUnitName();
 
 	Hex* location;
-	UnitState state;
 	Player* owner;
-	AnimationType actualAnimation;
-	Sprite spAtual;
-	UnitType type;
-	int hp, ap, atk, maxAP;
-	int specialAbilityCost;
-	std::vector<Hex*> highlightedHexs;
-	bool highlightUnit;
-	bool unHighlightUnit;
-	bool firstAction;
-	bool endTurnFlag;
-	Hex* moveDestination;
-	bool animating;
-	bool facingRight;
-	bool hasDivineShield;
+	int hp = 0;
+	int ap = 0;
+	int maxAP = 0;
+	int attackPower = 0;
+	bool hasDivineShield = false;
+	Sprite portrait;
 
-	Sprite card;
-	Sprite sprite_idle;
-	Sprite sprite_attacking;
-	Sprite sprite_walking;
-	Sprite sprite_casting;
-	Sprite sprite_damage;
+protected:
+	// Loads img/units/<unitName>/<team color>/... and the portrait.
+	// castFile: sheet used for the cast animation ("cast.png" or "attack.png").
+	void LoadSprites(const std::string& unitName, float attackFrameTime, const std::string& castFile);
+	void SetAnimation(Animation animation);
+	// Clears action highlights; the first action of a turn also lowers the hex.
+	void StartAction();
+	void EndTurn();
+	virtual void PrepareSpecialAbility();
+	virtual void PerformSpecialAbility(Hex* hex);
+	// Calls onHexClicked for each highlighted hex under a mouse click.
+	void ForEachClickedHex(const std::function<void(Hex&)>& onHexClicked);
+
+	AttackType attackType = MELEE;
+	int specialAbilityCost = 0;
+	// First frame of the walk animation.
+	int walkStartFrame = 0;
+	std::vector<Hex*> highlightedHexes;
+	bool animating = false;
+	bool facingRight = false;
+
+	Sound moveSound;
+	Sound attackSound;
+	Sound damageSound;
 
 private:
-	Sound sound_move;
-	Sound sound_attack;
-	Sound sound_damage;
-	Sound sound_death;
+	void ShowMoveRange();
+	void ShowAttackRange();
+	void TryHighlightTarget(Hex& hex);
+	void MoveTo(Hex* hex);
+	void MoveTowardHex(const Hex* hex);
+	void AttackUnit(Unit* target);
+	void CaptureTower(Hex* hex);
+
+	Animation currentAnimation = RESTING;
+	Sprite currentSprite;
+	Sprite idleSprite;
+	Sprite walkSprite;
+	Sprite attackSprite;
+	Sprite castSprite;
+	Sprite damageSprite;
+
+	// The unit's hex rises when its turn starts and sinks after its first action.
+	bool rising = true;
+	bool sinking = false;
+	bool firstAction = false;
+	bool endTurnPending = false;
+	Hex* moveDestination = nullptr;
 };
 
 #endif /* HEXSUM_UNIT_H_ */

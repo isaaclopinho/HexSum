@@ -17,9 +17,9 @@ LIBS      := $(foreach l,SDL3_mixer SDL3_ttf SDL3_image SDL3,$(SDL_DIR)/lib/lib$
 TARGET  := HexSum.exe
 OBJDIR  := build
 
-ENGINE_SRCS := Camera.cpp Color.cpp Game.cpp GameObject.cpp Geometry.cpp \
-               InputManager.cpp Music.cpp Resources.cpp Sound.cpp Sprite.cpp \
-               State.cpp StillAnimation.cpp Text.cpp Timer.cpp main.cpp
+ENGINE_SRCS := Camera.cpp Game.cpp Geometry.cpp InputManager.cpp Music.cpp \
+               Resources.cpp Sound.cpp Sprite.cpp State.cpp StillAnimation.cpp \
+               Text.cpp Timer.cpp main.cpp
 GAME_SRCS   := $(wildcard Hexsum/*.cpp)
 
 OBJS := $(addprefix $(OBJDIR)/,$(notdir $(ENGINE_SRCS:.cpp=.o) $(GAME_SRCS:.cpp=.o)))

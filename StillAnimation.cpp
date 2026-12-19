@@ -1,56 +1,37 @@
 /*
  * StillAnimation.cpp
  *
- *  Created on: 17/05/2015
- *      Author: Isaac
+ * Author: Isaac
  */
 
 #include "StillAnimation.h"
-#include <iostream>
 
 #include "Camera.h"
 
-using namespace std;
-
-StillAnimation::StillAnimation(float x, float y, float rotation, Sprite sprite, float timeLimit, bool ends) : sp(sprite) ,timeLimit(timeLimit), oneTimeOnly(ends) {
-	box.SetX(x-sp.GetWidth()/2);
-	box.SetY(y-sp.GetHeight()/2);
-	box.SetHeight(sp.GetHeight());
-	box.SetWidth(sp.GetWidth());
-	//sp.SetScaleY(1.5);
-	//sp.SetScaleY(1.5);
-	endTimer = Timer();
-	//if (type == "death") {
-	//	std::cout<<"qqq22"<<std::endl;
-	//}
+StillAnimation::StillAnimation(float x, float y, float rotation, const Sprite& sprite, float timeLimit,
+                               bool oneTimeOnly)
+	: sprite(sprite), timeLimit(timeLimit), oneTimeOnly(oneTimeOnly) {
+	box = Rect(x - this->sprite.GetWidth() / 2, y - this->sprite.GetHeight() / 2,
+	           this->sprite.GetWidth(), this->sprite.GetHeight());
+	this->rotation = rotation;
 }
 
-
-void StillAnimation::Update(float dt){
+void StillAnimation::Update(float dt) {
 	endTimer.Update(dt);
-	sp.Update(dt);
+	sprite.Update(dt);
 }
 
-void StillAnimation::Render(){
-	sp.Render(box.GetX() + Camera::pos.getX(), box.GetY() + Camera::pos.getY(), rotation);
+void StillAnimation::Render() {
+	sprite.Render(box.x + Camera::pos.x, box.y + Camera::pos.y, rotation);
 }
 
-bool StillAnimation::IsDead(){
-	if(oneTimeOnly)
-		return endTimer.Get() >= timeLimit;
-	else
-		return false;
+bool StillAnimation::IsDead() {
+	return oneTimeOnly && endTimer.Get() >= timeLimit;
 }
 
-void StillAnimation::NotifyCollision(GameObject &other){
-
+void StillAnimation::NotifyCollision(GameObject& /*other*/) {
 }
 
-bool StillAnimation::Is(string type){
+bool StillAnimation::Is(const std::string& type) const {
 	return type == "StillAnimation";
 }
-
-
-StillAnimation::~StillAnimation() {
-}
-

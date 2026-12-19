@@ -1,10 +1,9 @@
 /*
  * Text.h
  *
- *  Created on: 24/05/2015
- *      Author: Isaac
- *
  * A line of text rendered with SDL_ttf into its own texture.
+ *
+ * Author: Isaac, 2015-05-24
  */
 
 #ifndef TEXT_H_
@@ -15,36 +14,38 @@
 
 #include <string>
 
-enum TextStyle { SOLID, SHADED, BLENDED };
+enum class TextStyle { SOLID, SHADED, BLENDED };
 
 class Text {
-private:
-	TTF_Font* font;
-	SDL_Texture* texture;
-	std::string text;
-	TextStyle style;
-	int fontSize;
-	SDL_Color color;
-
-	void RemakeTexture();
-
 public:
-	SDL_Rect box;
-
-	Text(std::string fontFile, int fontSize, TextStyle style, std::string text, SDL_Color color, int x, int y);
+	Text(const std::string& fontFile, int fontSize, TextStyle style, const std::string& text,
+	     SDL_Color color, int x, int y);
 	~Text();
 
 	// Owns a texture: not copyable.
 	Text(const Text&) = delete;
 	Text& operator=(const Text&) = delete;
 
-	void Render(int cameraX, int cameraY);
+	void Render(int cameraX = 0, int cameraY = 0);
 	void SetPos(int x, int y, bool centerX, bool centerY);
-	void SetText(std::string text);
+	void SetText(const std::string& text);
 	void SetColor(SDL_Color color);
 	void SetStyle(TextStyle style);
 	void SetFontSize(int fontSize);
-	std::string GetText();
+	const std::string& GetText() const;
+
+	SDL_Rect box = {};
+
+private:
+	void RemakeTexture();
+
+	std::string fontFile;
+	int fontSize;
+	TTF_Font* font = nullptr;
+	SDL_Texture* texture = nullptr;
+	std::string text;
+	TextStyle style;
+	SDL_Color color;
 };
 
 #endif /* TEXT_H_ */

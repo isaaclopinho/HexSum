@@ -1,27 +1,19 @@
 /*
  * Timer.cpp
  *
- *  Created on: 17/05/2015
- *      Author: Isaac
+ * Author: Isaac, 2015-05-17
  */
 
 #include "Timer.h"
 
-Timer::Timer() : time(0){}
-
-void Timer::Restart(){
-	time = 0;
-}
-
-void Timer::Update(float dt){
+void Timer::Update(float dt) {
 	time += dt;
 }
 
-float Timer::Get(){
-	return this->time;
+void Timer::Restart() {
+	time = 0;
 }
 
-Timer::~Timer() {
-	// TODO Auto-generated destructor stub
+float Timer::Get() const {
+	return time;
 }
-

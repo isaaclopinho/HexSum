@@ -1,111 +1,87 @@
 /*
  * Resources.cpp
  *
- *  Created on: 15/04/2015
- *      Author: Isaac
+ * Author: Isaac, 2015-04-15
  */
 
 #include "Resources.h"
-
-#include <iostream>
 
 #include <SDL3_image/SDL_image.h>
 
 #include "Game.h"
 
-using namespace std;
+std::unordered_map<std::string, SDL_Texture*> Resources::images;
+std::unordered_map<std::string, MIX_Audio*> Resources::music;
+std::unordered_map<std::string, MIX_Audio*> Resources::sounds;
+std::unordered_map<std::string, TTF_Font*> Resources::fonts;
 
-unordered_map<string, SDL_Texture*> Resources::imageTable;
-unordered_map<string, MIX_Audio*> Resources::musicTable;
-unordered_map<string, MIX_Audio*> Resources::soundTable;
-unordered_map<string, TTF_Font*> Resources::fontTable;
+namespace {
 
-
-TTF_Font* Resources::GetFont(string file, int ptsize){
-	string key = file + ":" + to_string(ptsize);
-	unordered_map<string, TTF_Font*>::iterator i = fontTable.find(key);
-
-	if(i != fontTable.end()){
-		return i->second;
-	}else{
-		TTF_Font* font = TTF_OpenFont (file.c_str(), (float)ptsize);
-		if(font == NULL)
-			cout << SDL_GetError() << endl;
-		fontTable.emplace(key, font);
-		return font;
+// Looks file up in table, loading it with load() on a miss.
+template <typename T, typename Loader>
+T* GetOrLoad(std::unordered_map<std::string, T*>& table, const std::string& key, Loader load) {
+	auto it = table.find(key);
+	if (it != table.end()) {
+		return it->second;
 	}
+	T* resource = load();
+	if (resource == nullptr) {
+		SDL_Log("Resources: cannot load '%s': %s", key.c_str(), SDL_GetError());
+	}
+	table.emplace(key, resource);
+	return resource;
 }
 
-SDL_Texture* Resources::GetImage(string file){
-	unordered_map<string, SDL_Texture*>::iterator i = imageTable.find(file);
-
-	if(i != imageTable.end()){
-		return i->second;
-	}else{
-		SDL_Texture* texture = IMG_LoadTexture (Game::GetInstance()->GetRenderer(), file.c_str());
-		if(texture == NULL)
-			cout << SDL_GetError() << endl;
-		imageTable.emplace(file, texture);
-		return texture;
+template <typename T, typename Destroyer>
+void ClearTable(std::unordered_map<std::string, T*>& table, Destroyer destroy) {
+	for (auto& entry : table) {
+		if (entry.second != nullptr) {
+			destroy(entry.second);
+		}
 	}
-
+	table.clear();
 }
 
-MIX_Audio* Resources::GetMusic(string file){
-	unordered_map<string, MIX_Audio*>::iterator i = musicTable.find(file);
+} // namespace
 
-	if(i != musicTable.end()){
-		return i->second;
-	}else{
-		// Music is streamed (decoded while playing).
-		MIX_Audio* music = MIX_LoadAudio (Game::GetInstance()->GetMixer(), file.c_str(), false);
-		if(music == NULL)
-			cout << SDL_GetError() << endl;
-		musicTable.emplace(file, music);
-		return music;
-	}
+SDL_Texture* Resources::GetImage(const std::string& file) {
+	return GetOrLoad(images, file, [&] {
+		return IMG_LoadTexture(Game::GetInstance()->GetRenderer(), file.c_str());
+	});
 }
 
-MIX_Audio* Resources::GetSound(string file){
-	unordered_map<string, MIX_Audio*>::iterator i = soundTable.find(file);
-
-	if(i != soundTable.end()){
-		return i->second;
-	}else{
-		// Sound effects are decoded up front.
-		MIX_Audio* sound = MIX_LoadAudio (Game::GetInstance()->GetMixer(), file.c_str(), true);
-		if(sound == NULL)
-			cout << SDL_GetError() << endl;
-		soundTable.emplace(file, sound);
-		return sound;
-	}
+MIX_Audio* Resources::GetMusic(const std::string& file) {
+	// Music is streamed (decoded while playing).
+	return GetOrLoad(music, file, [&] {
+		return MIX_LoadAudio(Game::GetInstance()->GetMixer(), file.c_str(), false);
+	});
 }
 
-void Resources::ClearSounds(){
-	while(!soundTable.empty()){
-		MIX_DestroyAudio(soundTable.begin()->second);
-		soundTable.erase(soundTable.begin());
-	}
+MIX_Audio* Resources::GetSound(const std::string& file) {
+	// Sound effects are decoded up front.
+	return GetOrLoad(sounds, file, [&] {
+		return MIX_LoadAudio(Game::GetInstance()->GetMixer(), file.c_str(), true);
+	});
 }
 
-void Resources::ClearMusic(){
-	while(!musicTable.empty()){
-		MIX_DestroyAudio(musicTable.begin()->second);
-		musicTable.erase(musicTable.begin());
-	}
+TTF_Font* Resources::GetFont(const std::string& file, int pointSize) {
+	return GetOrLoad(fonts, file + ":" + std::to_string(pointSize), [&] {
+		return TTF_OpenFont(file.c_str(), static_cast<float>(pointSize));
+	});
 }
 
-
-void Resources::ClearImages(){
-	while(!imageTable.empty()){
-		SDL_DestroyTexture(imageTable.begin()->second);
-		imageTable.erase(imageTable.begin());
-	}
+void Resources::ClearImages() {
+	ClearTable(images, SDL_DestroyTexture);
 }
 
-void Resources::ClearFonts(){
-	while(!fontTable.empty()){
-		TTF_CloseFont(fontTable.begin()->second);
-		fontTable.erase(fontTable.begin());
-	}
+void Resources::ClearMusic() {
+	ClearTable(music, MIX_DestroyAudio);
+}
+
+void Resources::ClearSounds() {
+	ClearTable(sounds, MIX_DestroyAudio);
+}
+
+void Resources::ClearFonts() {
+	ClearTable(fonts, TTF_CloseFont);
 }

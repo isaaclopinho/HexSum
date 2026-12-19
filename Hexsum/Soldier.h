@@ -1,10 +1,9 @@
 /*
  * Soldier.h
  *
- *  Created on: Jun 8, 2015
- *      Author: Vitor
- *
  * Melee unit. Special ability: spin attack hitting every adjacent unit.
+ *
+ * Author: Vitor, 2015-06-08
  */
 
 #ifndef HEXSUM_SOLDIER_H_
@@ -18,8 +17,9 @@ class Soldier : public Unit {
 public:
 	Soldier(Hex* hex, Player* player);
 
-	void BeginTurnSetup() override;
-	bool Is(std::string type) override;
+	bool Is(const std::string& type) const override;
+
+protected:
 	void PrepareSpecialAbility() override;
 	void PerformSpecialAbility(Hex* hex) override;
 };

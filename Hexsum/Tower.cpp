@@ -1,84 +1,58 @@
 /*
  * Tower.cpp
  *
- *  Created on: Jul 12, 2015
- *      Author: Vitor
+ * Author: Vitor, 2015-07-12
  */
 
 #include "Tower.h"
 
-using namespace std;
+#include "Constants.h"
 
-Tower::Tower(Hex* hex) {
-	animating=false;
-	sp.Open("img/torre.png");
-	location = hex;
-	location->isEmpty=false;
-	location->isTower=true;
-	owner = NULL;
-	box.x = location->center.x-sp.GetWidth()/2;
-	box.y = location->center.y-sp.GetHeight();
-	box.w = sp.GetWidth();
-	box.h = sp.GetHeight();
-	hex->tower = this;
+Tower::Tower(Hex* hex) : location(hex), sprite("img/tower/tower.png", 1, 0) {
+	location->isEmpty = false;
+	location->isTower = true;
+	location->tower = this;
+	box = Rect(location->center.x - sprite.GetWidth() / 2, location->center.y - sprite.GetHeight(),
+	           sprite.GetWidth(), sprite.GetHeight());
 }
-void Tower::Update(float dt){
-	if (animating) {
-		if (bandeira.currentFrame == bandeira.frameCount-1) {
-			bandeira.SetFrame(bandeira.frameCount-1);
-			animating=false;
-			bandeira.SetFrameTime(10000);
-		}
+
+void Tower::Update(float dt) {
+	// Play the flag animation once, then hold its last frame.
+	if (animatingFlag && flag.IsOnLastFrame()) {
+		flag.SetFrame(flag.GetFrameCount() - 1);
+		flag.SetFrameTime(10000);
+		animatingFlag = false;
 	}
-	bandeira.Update(dt);
+	flag.Update(dt);
 }
-void Tower::BeCaptured(Player *player) {
+
+void Tower::BeCaptured(Player* player) {
 	owner = player;
-	animating=true;
-	switch (owner->color) {
-	case Player::BLUE:
-		location->Highlight(Hex::AZUL);
-		location->originalColor = Hex::AZUL;
-		bandeira.Open("img/bandeira_azul.png");
-		bandeira.SetFrameCount(37);
-		bandeira.SetFrameTime(0.03);
-		break;
-	case Player::RED:
-		location->Highlight(Hex::VERMELHO);
-		location->originalColor = Hex::VERMELHO;
-		bandeira.Open("img/bandeira_vermelha.png");
-		bandeira.SetFrameCount(37);
-		bandeira.SetFrameTime(0.03);
-		break;
-	case Player::GREEN:
-		location->Highlight(Hex::VERDE);
-		location->originalColor = Hex::VERDE;
-		bandeira.Open("img/bandeira_verde.png");
-			bandeira.SetFrameCount(37);
-			bandeira.SetFrameTime(0.03);
-		break;
-	case Player::PURPLE:
-		location->Highlight(Hex::ROXO);
-		location->originalColor = Hex::ROXO;
-		bandeira.Open("img/bandeira_roxa.png");
-		bandeira.SetFrameCount(37);
-		bandeira.SetFrameTime(0.03);
-		break;
+	animatingFlag = true;
+
+	Hex::Color teamColor = Constants::TeamHexColor(owner->color);
+	location->Highlight(teamColor);
+	location->originalColor = teamColor;
+
+	flag.Open("img/tower/flag_" + Player::ColorName(owner->color) + ".png");
+	flag.SetFrameCount(37);
+	flag.SetFrameTime(0.03f);
+}
+
+void Tower::Render() {
+	sprite.Render(box.x + 1.5f, box.y + 10);
+	if (owner != nullptr) {
+		flag.Render(box.x + 27, box.y - 35);
 	}
 }
-void Tower::Render() {
-	sp.Render(box.x+1.5, box.y+10, 0);
-	if (owner != NULL)
-		bandeira.Render(box.x+27, box.y-35, 0);
-}
 
-
-
-
-bool Tower::IsDead(){
+bool Tower::IsDead() {
 	return false;
 }
-void Tower::NotifyCollision(GameObject& other) {}
-bool Tower::Is(std::string type) {
+
+void Tower::NotifyCollision(GameObject& /*other*/) {
+}
+
+bool Tower::Is(const std::string& type) const {
 	return type == "Tower";
 }

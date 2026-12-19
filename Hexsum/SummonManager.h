@@ -1,10 +1,9 @@
 /*
  * SummonManager.h
  *
- *  Created on: Jul 3, 2015
- *      Author: Vitor
- *
  * Creates the units a king summons and computes their mana cost.
+ *
+ * Author: Vitor, 2015-07-03
  */
 
 #ifndef HEXSUM_SUMMONMANAGER_H_
@@ -13,24 +12,19 @@
 #include "Hex.h"
 #include "Player.h"
 
-class Unit;
-
 class SummonManager {
 public:
-	enum TipoUnidade {
+	enum UnitType {
 		SOLDIER,
-		CLERIGO,
+		CLERIC,
 		ARCHER
 	};
 
-	SummonManager(Unit* king);
-
-	void SummonUnit(TipoUnidade tipoUnidade, Hex* hex, Player* player);
-	int GetCustoManaUnidade(int tipoUnidade);
-	int GetCustoAdicional(int tipoUnidade, Player* player);
-
-private:
-	Unit* king;
+	static void SummonUnit(UnitType type, Hex* hex, Player* player);
+	static int GetBaseManaCost(UnitType type);
+	// One extra mana for every unit of this type the player already has.
+	static int GetExtraManaCost(UnitType type, const Player* player);
+	static int GetManaCost(UnitType type, const Player* player);
 };
 
 #endif /* HEXSUM_SUMMONMANAGER_H_ */

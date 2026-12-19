@@ -3,6 +3,8 @@
  *
  * A texture (shared through Resources) drawn whole or as frames of a
  * sprite sheet, with optional scale and horizontal flip.
+ *
+ * Author: Isaac
  */
 
 #ifndef SPRITE_H_
@@ -13,46 +15,49 @@
 #include <string>
 
 class Sprite {
-private:
-	SDL_Texture* texture;
-	int width;
-	int height;
-	SDL_FRect clipRect;
-
-	float timeElapsed;
-	float frameTime = 1;
-
-	bool flipped = false;
-
 public:
-	int frameCount = 1;
-	int rows = 1;
-	int cols = 1;
-	int currentFrame;
-	float scaleX = 1;
-	float scaleY = 1;
+	Sprite() = default;
+	// A horizontal strip of frameCount frames, advancing every frameTime seconds.
+	Sprite(const std::string& file, int frameCount, float frameTime);
+	// A grid of rows x cols frames.
+	Sprite(const std::string& file, int frameCount, int rows, int cols, float frameTime);
 
-	Sprite();
-	Sprite(std::string file, int frameCount, float frameTime);
-	Sprite(std::string file, int frameCount, int rows, int cols, float frameTime);
-	virtual ~Sprite();
-
+	void Open(const std::string& file);
 	void Update(float dt);
-	void Open(std::string file);
-	void SetClip(float x, float y, float w, float h);
-	void Render(float x, float y, float angle);
-	int GetWidth();
-	int GetHeight();
-	bool isOpen();
+	void Render(float x, float y, float angle = 0);
 
-	void SetIndex(int rows, int cols);
+	void SetClip(float x, float y, float w, float h);
+	void SetGrid(int rows, int cols);
 	void SetFrame(int frame);
 	void SetFrameCount(int frameCount);
 	void SetFrameTime(float frameTime);
-
 	void SetFlipped(bool flipped);
-	void SetScaleX(float scale);
-	void SetScaleY(float scale);
+	void SetScale(float scaleX, float scaleY);
+
+	// Size of one frame, scaled.
+	int GetWidth() const;
+	int GetHeight() const;
+	int GetCurrentFrame() const;
+	int GetFrameCount() const;
+	bool IsOnLastFrame() const;
+	bool IsOpen() const;
+
+private:
+	SDL_Texture* texture = nullptr;
+	int width = 0;
+	int height = 0;
+	SDL_FRect clipRect = {};
+
+	int frameCount = 1;
+	int rows = 1;
+	int cols = 1;
+	int currentFrame = 0;
+	float frameTime = 1;
+	float timeElapsed = 0;
+
+	float scaleX = 1;
+	float scaleY = 1;
+	bool flipped = false;
 };
 
 #endif /* SPRITE_H_ */

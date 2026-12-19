@@ -1,35 +1,46 @@
 /*
  * Constants.h
  *
- *  Created on: Jun 5, 2015
- *      Author: Vitor
- *
  * Gameplay constants: highlight colors and mana costs.
+ *
+ * Author: Vitor, 2015-06-05
  */
 
 #ifndef HEXSUM_CONSTANTS_H_
 #define HEXSUM_CONSTANTS_H_
 
 #include "Hex.h"
+#include "Player.h"
 
-class Constants {
-public:
-	class HexLayout {
-	public:
-		float f0 = 1.5;
-		float f1 = 0;
-		float f2 = 0.866;
-		float f3 = 1.732;
-	};
+namespace Constants {
 
-	static const Hex::Cor MOVE_RANGE = Hex::VERDECLARO;
-	static const Hex::Cor ATTACK_RANGE = Hex::AMARELO;
-	static const Hex::Cor ATTACK_UNIT = Hex::LARANJA;
-	static const Hex::Cor SPECIAL_ABILITY_RANGE = Hex::CIANO;
-	static const int manaInicial = 3;
-	static const int custoManaSoldier = 4;
-	static const int custoManaArcher = 3;
-	static const int custoManaCleric = 5;
-};
+constexpr Hex::Color MOVE_RANGE = Hex::LIGHT_GREEN;
+constexpr Hex::Color ATTACK_RANGE = Hex::YELLOW;
+constexpr Hex::Color ATTACK_UNIT = Hex::ORANGE;
+constexpr Hex::Color SPECIAL_ABILITY_RANGE = Hex::CYAN;
+
+constexpr int INITIAL_MANA = 3;
+constexpr int SOLDIER_MANA_COST = 4;
+constexpr int ARCHER_MANA_COST = 3;
+constexpr int CLERIC_MANA_COST = 5;
+
+constexpr const char* FONT = "font/mask.ttf";
+
+// Hex color that marks a hex as belonging to a team.
+inline Hex::Color TeamHexColor(Player::Color color) {
+	switch (color) {
+	case Player::RED:
+		return Hex::RED;
+	case Player::BLUE:
+		return Hex::BLUE;
+	case Player::GREEN:
+		return Hex::GREEN;
+	case Player::PURPLE:
+		return Hex::PURPLE;
+	}
+	return Hex::RED;
+}
+
+} // namespace Constants
 
 #endif /* HEXSUM_CONSTANTS_H_ */

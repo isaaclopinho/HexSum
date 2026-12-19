@@ -1,10 +1,9 @@
 /*
  * Camera.h
  *
- *  Created on: 24/04/2015
- *      Author: Isaac
- *
  * Global camera offset, optionally following a GameObject.
+ *
+ * Author: Isaac, 2015-04-24
  */
 
 #ifndef CAMERA_H_
@@ -14,9 +13,6 @@
 #include "Geometry.h"
 
 class Camera {
-private:
-	static GameObject* focus;
-
 public:
 	static Point pos;
 	static Point speed;
@@ -24,6 +20,9 @@ public:
 	static void Follow(GameObject* newFocus);
 	static void Unfollow();
 	static void Update(float dt);
+
+private:
+	static GameObject* focus;
 };
 
 #endif /* CAMERA_H_ */

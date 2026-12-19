@@ -2,7 +2,7 @@
 
 Uma engine 2D pequena em C++, feita originalmente com SDL2 e portada para SDL3, junto com **HexSum**, um jogo de estratégia por turnos em grade hexagonal feito com ela.
 
-![Menu do HexSum](img/fundo.png)
+![Menu do HexSum](img/menu_background.png)
 
 ## O jogo
 
@@ -25,10 +25,22 @@ Dois jogadores se revezam comandando um rei e invocando unidades (soldado, arque
                  Resources (cache de assets), InputManager, Camera, Geometry
 Hexsum/          Código do jogo: states (menu, seleção, arena, vitória),
                  unidades, grade hexagonal, UI
-img/ font/       Imagens e fontes
-music/ SFX/      Músicas e efeitos sonoros
+img/             Imagens: units/<unidade>/<cor>/, arenas/<arena>/, ui/,
+                 select/, tower/, effects/
+sounds/ music/   Efeitos sonoros e músicas
+font/            Fontes
 SDL3*.dll        DLLs do SDL3 (64 bits), necessárias para rodar
 ```
+
+## Convenções de código
+
+- Código, comentários e nomes de assets em inglês.
+- Tipos e métodos em `PascalCase`, variáveis e membros em `camelCase`,
+  constantes e valores de enum em `UPPER_SNAKE_CASE`.
+- Assets em `snake_case` minúsculo.
+- `nullptr`, getters `const`, `override` nas classes derivadas e ownership
+  explícito (`std::unique_ptr`, ou um comentário dizendo quem é o dono).
+- Erros vão para `SDL_Log`; nada de `cout` de debug.
 
 ## Requisitos (Windows)
 
@@ -51,7 +63,7 @@ mingw32-make run    # compila e roda
 mingw32-make clean  # apaga build/ e o exe
 ```
 
-O jogo precisa rodar a partir da raiz do repositório, para encontrar `img/`, `font/`, `music/`, `SFX/` e as DLLs.
+O jogo precisa rodar a partir da raiz do repositório, para encontrar `img/`, `font/`, `music/`, `sounds/` e as DLLs.
 
 ### VS Code
 

@@ -1,67 +1,54 @@
+/*
+ * State.cpp
+ *
+ * Author: Isaac
+ */
 
 #include "State.h"
+
 #include "InputManager.h"
 
-
-State::State():popRequested(false), quitRequested(false){}
-
-State::~State(){
-
+bool State::QuitRequested() const {
+	return quitRequested || InputManager::GetInstance().QuitRequested();
 }
 
-void State::Pause(){
-
-}
-
-void State::Resume(){
-
-}
-
-void State::AddObject(GameObject *ptr){
-	objectArray.emplace_back(ptr);
-}
-
-void State::AddUIElement(UIElement *ptr){
-	UIArray.emplace_back(ptr);
-}
-
-bool State::PopRequested(){
+bool State::PopRequested() const {
 	return popRequested;
 }
 
-bool State::QuitRequested(){
-	if(InputManager::GetInstance().QuitRequested()){
-		return true;
-	}
-
-	return quitRequested;
+void State::AddObject(GameObject* object) {
+	objects.emplace_back(object);
 }
 
-void State::UpdateArray(float dt){
-	for(int i = 0; i < (int) objectArray.size(); i++){
-		objectArray[i]->Update(dt);
-		if(objectArray[i]->IsDead()) {
-			objectArray.erase(objectArray.begin() + i);
+void State::AddUIElement(UIElement* element) {
+	uiElements.emplace_back(element);
+}
+
+void State::UpdateObjects(float dt) {
+	// Index loop: objects may add new objects while updating.
+	for (size_t i = 0; i < objects.size(); i++) {
+		objects[i]->Update(dt);
+		if (objects[i]->IsDead()) {
+			objects.erase(objects.begin() + i);
 			i--; // the next object moved into slot i
 		}
 	}
 }
 
-void State::RenderArray(){
-	for(int i = 0; i < (int) objectArray.size(); i++){
-			objectArray[i]->Render();
-		}
-}
-
-
-void State::UpdateUIArray(float dt){
-	for(int i = 0; i < (int) UIArray.size(); i++){
-			UIArray[i]->Update(dt);
+void State::RenderObjects() {
+	for (auto& object : objects) {
+		object->Render();
 	}
 }
 
-void State::RenderUIArray(){
-	for(int i = 0; i < (int) UIArray.size(); i++){
-			UIArray[i]->Render();
-		}
+void State::UpdateUIElements(float dt) {
+	for (auto& element : uiElements) {
+		element->Update(dt);
+	}
+}
+
+void State::RenderUIElements() {
+	for (auto& element : uiElements) {
+		element->Render();
+	}
 }

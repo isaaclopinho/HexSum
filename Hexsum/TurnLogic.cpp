@@ -1,43 +1,48 @@
 /*
  * TurnLogic.cpp
  *
- *  Created on: Jun 11, 2015
- *      Author: Vitor
+ * Author: Vitor, 2015-06-11
  */
+
 #include "TurnLogic.h"
+
 #include <algorithm>
+
 #include "ArenaState.h"
 #include "Unit.h"
 
-#include <iostream>
-
-TurnLogic::TurnLogic() {
-	indice=-1;
-	currentTurn=0;
-}
 void TurnLogic::PassTurnToNextUnit() {
 	currentTurn++;
-	std::cout<<currentTurn<<std::endl;
-	if (allUnits.empty())
+	if (units.empty()) {
 		return;
-	if (indice < (int) allUnits.size() - 1)
-		indice++;
-	else
-		indice=0;
-	ArenaState::selectedUnit = allUnits[indice];
+	}
+	if (currentIndex < static_cast<int>(units.size()) - 1) {
+		currentIndex++;
+	} else {
+		currentIndex = 0;
+	}
+	ArenaState::selectedUnit = units[currentIndex];
 	ArenaState::selectedUnit->BeginTurnSetup();
 }
-void TurnLogic::RemoveUnit(Unit* unit) {
-	auto it = std::find(allUnits.begin(), allUnits.end(), unit);
-	if (it == allUnits.end())
-		return;
-	// Keep indice on the unit that is playing now.
-	if (it - allUnits.begin() <= indice && indice > 0)
-		indice--;
-	allUnits.erase(it);
+
+void TurnLogic::AddUnit(Unit* unit) {
+	units.push_back(unit);
 }
+
+void TurnLogic::RemoveUnit(Unit* unit) {
+	auto it = std::find(units.begin(), units.end(), unit);
+	if (it == units.end()) {
+		return;
+	}
+	// Keep currentIndex on the unit that is playing now.
+	if (it - units.begin() <= currentIndex && currentIndex > 0) {
+		currentIndex--;
+	}
+	units.erase(it);
+}
+
 void TurnLogic::Reset() {
-	allUnits.clear();
-	indice=-1;
-	currentTurn=0;
+	units.clear();
+	currentIndex = -1;
+	currentTurn = 0;
 }

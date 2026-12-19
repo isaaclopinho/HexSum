@@ -1,17 +1,24 @@
 /*
  * Player.cpp
  *
- *  Created on: Jun 11, 2015
- *      Author: Vitor
+ * Author: Vitor, 2015-06-11
  */
 
 #include "Player.h"
 
-Player::Player(Color color) {
-	king= NULL;
-	this->color = color;
-}
-void Player::SetKing(GameObject* _king) {
-	king = _king;
+Player::Player(Color color) : color(color) {
 }
 
+std::string Player::ColorName(Color color) {
+	switch (color) {
+	case RED:
+		return "red";
+	case BLUE:
+		return "blue";
+	case GREEN:
+		return "green";
+	case PURPLE:
+		return "purple";
+	}
+	return "red";
+}

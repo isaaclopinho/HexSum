@@ -1,81 +1,76 @@
 /*
  * SummonManager.cpp
  *
- *  Created on: Jul 3, 2015
- *      Author: Vitor
+ * Author: Vitor, 2015-07-03
  */
 
 #include "SummonManager.h"
 
-#include "ArenaState.h"
 #include "../Game.h"
 #include "Archer.h"
-#include "Soldier.h"
+#include "ArenaState.h"
 #include "Cleric.h"
 #include "Constants.h"
-#include "Unit.h"
+#include "Soldier.h"
 
-using namespace std;
+namespace {
 
-SummonManager::SummonManager(Unit* king) {
-	this->king = king;
+const char* TypeName(SummonManager::UnitType type) {
+	switch (type) {
+	case SummonManager::SOLDIER:
+		return "Soldier";
+	case SummonManager::CLERIC:
+		return "Cleric";
+	case SummonManager::ARCHER:
+		return "Archer";
+	}
+	return "";
 }
-int SummonManager::GetCustoManaUnidade(int tipoUnidade) {
-	if (tipoUnidade==0)
-		return Constants::custoManaSoldier;
-	else if (tipoUnidade==1)
-		return Constants::custoManaCleric;
-	else if (tipoUnidade == 2)
-		return Constants::custoManaArcher;
 
-	return -1;
+} // namespace
+
+int SummonManager::GetBaseManaCost(UnitType type) {
+	switch (type) {
+	case SOLDIER:
+		return Constants::SOLDIER_MANA_COST;
+	case CLERIC:
+		return Constants::CLERIC_MANA_COST;
+	case ARCHER:
+		return Constants::ARCHER_MANA_COST;
+	}
+	return 0;
 }
-int SummonManager::GetCustoAdicional(int tipoUnidade, Player *player) {
-	int custoAdicional=0;
-	string unidade;
-	if (tipoUnidade==0)
-		unidade="Soldier";
-	else if (tipoUnidade==1)
-		unidade="Cleric";
-	else if (tipoUnidade==2)
-		unidade="Archer";
 
-	for (int i=0; i< ArenaState::turnLogic.allUnits.size(); i++) {
-		if (ArenaState::turnLogic.allUnits[i]->Is(unidade) && (ArenaState::turnLogic.allUnits[i]->owner->color == player->color)) {
-			custoAdicional++;
+int SummonManager::GetExtraManaCost(UnitType type, const Player* player) {
+	int extraCost = 0;
+	for (const Unit* unit : ArenaState::turnLogic.units) {
+		if (unit->Is(TypeName(type)) && unit->owner->color == player->color) {
+			extraCost++;
 		}
 	}
-	return custoAdicional;
+	return extraCost;
 }
-void SummonManager::SummonUnit(TipoUnidade tipoUnidade, Hex* hex, Player* player) {
-	Unit* unit;
-	switch (tipoUnidade) {
-	case TipoUnidade::ARCHER:
-		//if (static_cast<King*>(king)->mana >= Constants::custoManaArcher) {
-			unit = new Archer(hex, player);
-			Game::GetInstance()->GetCurrentState().AddObject(unit);
-			ArenaState::turnLogic.allUnits.emplace_back(unit);
-	//	}
+
+int SummonManager::GetManaCost(UnitType type, const Player* player) {
+	return GetBaseManaCost(type) + GetExtraManaCost(type, player);
+}
+
+void SummonManager::SummonUnit(UnitType type, Hex* hex, Player* player) {
+	Unit* unit = nullptr;
+	switch (type) {
+	case ARCHER:
+		unit = new Archer(hex, player);
 		break;
-	case TipoUnidade::SOLDIER:
-	//	if (static_cast<King*>(king)->mana >= Constants::custoManaSoldier) {
-			unit = new Soldier(hex, player);
-			Game::GetInstance()->GetCurrentState().AddObject(unit);
-			ArenaState::turnLogic.allUnits.emplace_back(unit);
-	//	}
+	case SOLDIER:
+		unit = new Soldier(hex, player);
 		break;
-	case TipoUnidade::CLERIGO:
-	//	if (static_cast<King*>(king)->mana >= Constants::custoManaCleric) {
-			unit = new Cleric(hex, player);
-			Game::GetInstance()->GetCurrentState().AddObject(unit);
-			ArenaState::turnLogic.allUnits.emplace_back(unit);
-	//	}
+	case CLERIC:
+		unit = new Cleric(hex, player);
 		break;
 	}
-
-
-
+	if (unit == nullptr) {
+		return;
+	}
+	Game::GetInstance()->GetCurrentState().AddObject(unit);
+	ArenaState::turnLogic.AddUnit(unit);
 }
-
-
-
