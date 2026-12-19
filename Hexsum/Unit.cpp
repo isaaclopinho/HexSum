@@ -137,8 +137,7 @@ void Unit::TakeAction(Action action, Hex* hex) {
 	case MOVE:
 		if (hex != nullptr && ap >= 1) {
 			if (hex->isEmpty) {
-				MoveTo(hex);
-				ap--;
+				ap -= MoveTo(hex);
 			} else if (hex->isTower) {
 				CaptureTower(hex);
 				ap--;
@@ -200,12 +199,33 @@ void Unit::EndTurn() {
 }
 
 void Unit::ShowMoveRange() {
+	// Breadth-first search over empty hexes, up to ap steps away.
+	moveParents.clear();
+	std::unordered_map<Hex*, int> distance = { { location, 0 } };
+	std::deque<Hex*> frontier = { location };
+	while (!frontier.empty()) {
+		Hex* current = frontier.front();
+		frontier.pop_front();
+		if (distance[current] >= ap) {
+			continue;
+		}
+		for (int direction = 0; direction < HexGrid::DIRECTION_COUNT; direction++) {
+			Hex* next = &ArenaState::grid->GetNeighbor(*current, direction);
+			if (!next->isEmpty || distance.count(next)) {
+				continue;
+			}
+			distance[next] = distance[current] + 1;
+			moveParents[next] = current;
+			frontier.push_back(next);
+			next->Highlight(Constants::MOVE_RANGE);
+			highlightedHexes.push_back(next);
+		}
+	}
+
+	// Towers can only be captured from an adjacent hex.
 	for (int direction = 0; direction < HexGrid::DIRECTION_COUNT; direction++) {
 		Hex& neighbor = ArenaState::grid->GetNeighbor(*location, direction);
-		if (neighbor.isEmpty) {
-			neighbor.Highlight(Constants::MOVE_RANGE);
-			highlightedHexes.push_back(&neighbor);
-		} else if (neighbor.isTower) {
+		if (neighbor.isTower) {
 			// Towers not owned by this team can be captured.
 			const Player* towerOwner = static_cast<Tower*>(neighbor.tower)->owner;
 			if (towerOwner == nullptr || towerOwner->color != owner->color) {
@@ -254,15 +274,33 @@ void Unit::ShowAttackRange() {
 	}
 }
 
-void Unit::MoveTo(Hex* hex) {
+int Unit::MoveTo(Hex* destination) {
+	if (moveParents.count(destination) == 0) {
+		return 0;
+	}
+	// Rebuild the path backwards from the destination.
+	movePath.clear();
+	for (Hex* hex = destination; hex != location; hex = moveParents[hex]) {
+		movePath.push_front(hex);
+	}
+	int steps = static_cast<int>(movePath.size());
+
 	SetAnimation(MOVING);
+	moveDestination = movePath.front();
+	movePath.pop_front();
+	if (moveDestination->center.x != location->center.x) {
+		facingRight = moveDestination->center.x > location->center.x;
+	}
 	currentSprite.SetFlipped(facingRight);
-	moveDestination = hex;
+
+	// The unit occupies its destination from the start of the walk.
 	location->unit = nullptr;
 	location->isEmpty = true;
-	location = hex;
+	location = destination;
 	location->isEmpty = false;
 	location->unit = this;
+	moveParents.clear();
+	return steps;
 }
 
 void Unit::MoveTowardHex(const Hex* hex) {
@@ -273,11 +311,22 @@ void Unit::MoveTowardHex(const Hex* hex) {
 	box.x += MOVE_SPEED * (hex->center.x - start.x) / distance;
 	box.y += MOVE_SPEED * (hex->center.y - start.y) / distance;
 
-	if (distance <= ARRIVAL_DISTANCE) {
-		moveDestination = nullptr;
-		if (endTurnPending) {
-			EndTurn();
+	if (distance > ARRIVAL_DISTANCE) {
+		return;
+	}
+	if (!movePath.empty()) {
+		// Next step of the path.
+		Hex* previous = moveDestination;
+		moveDestination = movePath.front();
+		movePath.pop_front();
+		if (moveDestination->center.x != previous->center.x) {
+			facingRight = moveDestination->center.x > previous->center.x;
 		}
+		return;
+	}
+	moveDestination = nullptr;
+	if (endTurnPending) {
+		EndTurn();
 	}
 }
 

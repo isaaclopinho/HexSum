@@ -9,8 +9,10 @@
 #ifndef HEXSUM_UNIT_H_
 #define HEXSUM_UNIT_H_
 
+#include <deque>
 #include <functional>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "../GameObject.h"
@@ -88,10 +90,13 @@ protected:
 	Sound damageSound;
 
 private:
+	// Highlights every hex reachable with the AP left (1 AP per step).
 	void ShowMoveRange();
 	void ShowAttackRange();
 	void TryHighlightTarget(Hex& hex);
-	void MoveTo(Hex* hex);
+	// Walks to destination along the path found by ShowMoveRange.
+	// Returns the number of steps, or 0 if the hex is not reachable.
+	int MoveTo(Hex* destination);
 	void MoveTowardHex(const Hex* hex);
 	void AttackUnit(Unit* target);
 	void CaptureTower(Hex* hex);
@@ -109,7 +114,12 @@ private:
 	bool sinking = false;
 	bool firstAction = false;
 	bool endTurnPending = false;
+	// Hex the unit is walking to now, and the hexes after it.
 	Hex* moveDestination = nullptr;
+	std::deque<Hex*> movePath;
+	// Result of the last ShowMoveRange: reachable hex -> previous hex on
+	// the shortest path from location.
+	std::unordered_map<Hex*, Hex*> moveParents;
 };
 
 #endif /* HEXSUM_UNIT_H_ */
