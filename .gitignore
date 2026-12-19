@@ -1,22 +1,8 @@
 # Build output
-Debug/
-Release/
 build/
 *.o
 *.d
-*.obj
 *.exe
-*.a
-*.lib
-*.pdb
-*.ilk
-
-# Eclipse CDT (workspace-specific settings)
-.settings/
-.metadata/
-
-# Duplicate copies
-*(1).*
 
 # Editors / OS
 .vscode/*
