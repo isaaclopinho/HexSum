@@ -6,6 +6,7 @@
  */
 
 #include "Game.h"
+#include <SDL3/SDL_main.h>
 #include "Hexsum/ArenaState.h"
 #include "Hexsum/MenuState.h"
 

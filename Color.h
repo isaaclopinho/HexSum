@@ -8,7 +8,7 @@
 #ifndef COLOR_H_
 #define COLOR_H_
 
-#include "SDL.h"
+#include <SDL3/SDL.h>
 
 class Color {
 public:

@@ -9,9 +9,8 @@
 #define TEXT_H_
 
 #include "string"
-#include "SDL.h"
-#include "SDL_ttf.h"
-#include "SDL_image.h"
+#include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
 #include "Geometry.h"
 
 enum TextStyle{SOLID, SHADED, BLENDED};

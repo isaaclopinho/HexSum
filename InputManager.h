@@ -15,7 +15,7 @@
 #define ESCAPE_KEY SDLK_ESCAPE
 #define LEFT_MOUSE_BUTTON SDL_BUTTON_LEFT
 
-#include <SDL.h>
+#include <SDL3/SDL.h>
 #include <unordered_map>
 
 class InputManager {

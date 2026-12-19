@@ -29,30 +29,34 @@ void Text::RemakeTexture(){
 
 	switch(style){
 	case SOLID:
-		aux = TTF_RenderText_Solid(font, text.c_str(), color);
+		aux = TTF_RenderText_Solid(font, text.c_str(), 0, color);
 		break;
 	case SHADED:
-		aux = TTF_RenderText_Shaded(font, text.c_str(), color, Color::GetColor(0,0,0,0));
+		aux = TTF_RenderText_Shaded(font, text.c_str(), 0, color, Color::GetColor(0,0,0,0));
 		break;
 	case BLENDED:
-		aux = TTF_RenderText_Blended(font, text.c_str(), color);
+		aux = TTF_RenderText_Blended(font, text.c_str(), 0, color);
 	    break;
 	}
 
+	texture = NULL;
+	box.w = 0;
+	box.h = 0;
+	if(aux == NULL){
+		std::cout << SDL_GetError() << std::endl;
+		return;
+	}
+
 	texture = SDL_CreateTextureFromSurface(Game::GetInstance()->GetRenderer(), aux);
-	SDL_FreeSurface(aux);
-
-	int w, h;
-	SDL_QueryTexture(texture, NULL, NULL, &w, &h);
-
-	box.w = w;
-	box.h = h;
+	box.w = aux->w;
+	box.h = aux->h;
+	SDL_DestroySurface(aux);
 
 }
 
 void Text::Render(int cameraX, int cameraY){
 	if(texture != NULL){
-		SDL_Rect pos, rect;
+		SDL_FRect pos, rect;
 		pos.x = box.x - cameraX;
 		pos.y = box.y - cameraY;
 		pos.w = box.w;
@@ -63,7 +67,7 @@ void Text::Render(int cameraX, int cameraY){
 		rect.w = box.w;
 		rect.h = box.h;
 
-		SDL_RenderCopy(Game::GetInstance()->GetRenderer(), texture, &rect, &pos);
+		SDL_RenderTexture(Game::GetInstance()->GetRenderer(), texture, &rect, &pos);
 	}
 }
 

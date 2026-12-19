@@ -1,5 +1,6 @@
 
 #include "State.h"
+#include "InputManager.h"
 
 
 State::State():popRequested(false), quitRequested(false){}
@@ -29,7 +30,7 @@ bool State::PopRequested(){
 }
 
 bool State::QuitRequested(){
-	if(SDL_QuitRequested()){
+	if(InputManager::GetInstance().QuitRequested()){
 		return true;
 	}
 

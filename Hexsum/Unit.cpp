@@ -275,13 +275,13 @@ void Unit::Update(float dt){
 				location->height=-15;
 			}
 		}
-		if (InputManager::GetInstance().KeyPress(SDLK_x)) {
+		if (InputManager::GetInstance().KeyPress(SDLK_X)) {
 			ActionIntent(Action::MOVE);
 		}
-		if (InputManager::GetInstance().KeyPress(SDLK_c)){
+		if (InputManager::GetInstance().KeyPress(SDLK_C)){
 			ActionIntent(Action::ATTACK);
 		}
-		if (InputManager::GetInstance().KeyPress(SDLK_z)){
+		if (InputManager::GetInstance().KeyPress(SDLK_Z)){
 			ActionIntent(Action::PASS);
 		}
 		if (InputManager::GetInstance().MousePress(1)) {

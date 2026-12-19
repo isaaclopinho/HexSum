@@ -2,8 +2,8 @@
 #define SPRITE_H_
 
 #include <iostream>
-#include "SDL_image.h"
-#include "SDL.h"
+#include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
 
 using namespace std;
 
@@ -12,7 +12,7 @@ class Sprite {
 		SDL_Texture* texture;
 		int width;
 		int height;
-		SDL_Rect clipRect;
+		SDL_FRect clipRect;
 
 
 		float timeElapsed;

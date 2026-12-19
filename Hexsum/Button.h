@@ -9,7 +9,7 @@
 #define HEXSUM_BUTTON_H_
 #include "UIElement.h"
 #include "../Sprite.h"
-#include "SDL.h"
+#include <SDL3/SDL.h>
 
 
 class Button : public UIElement{

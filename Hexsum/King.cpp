@@ -84,7 +84,7 @@ void King::BeginTurnSetup() {
 void King::Update(float dt) {
 	Unit::Update(dt);
 	if (ArenaState::selectedUnit == this) {
-		if (InputManager::GetInstance().KeyPress(SDLK_v)) {
+		if (InputManager::GetInstance().KeyPress(SDLK_V)) {
 			ActionIntent(Action::SPECIAL_ABILITY);
 		}
 		if (InputManager::GetInstance().MousePress(1)) {

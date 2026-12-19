@@ -8,20 +8,22 @@
 #include "Resources.h"
 
 unordered_map<string, SDL_Texture*> Resources::imageTable;
-unordered_map<string, Mix_Music*> Resources::musicTable;
-unordered_map<string, Mix_Chunk*> Resources::soundTable;
+unordered_map<string, MIX_Audio*> Resources::musicTable;
+unordered_map<string, MIX_Audio*> Resources::soundTable;
 unordered_map<string, TTF_Font*> Resources::fontTable;
 
 
 TTF_Font* Resources::GetFont(string file, int ptsize){
-	unordered_map<string, TTF_Font*>::iterator i = fontTable.find(file);
+	string key = file + ":" + to_string(ptsize);
+	unordered_map<string, TTF_Font*>::iterator i = fontTable.find(key);
 
 	if(i != fontTable.end()){
 		return i->second;
 	}else{
-		TTF_Font* font = TTF_OpenFont (file.c_str(), ptsize);
-		file+=ptsize;
-		fontTable.emplace(file, font);
+		TTF_Font* font = TTF_OpenFont (file.c_str(), (float)ptsize);
+		if(font == NULL)
+			cout << SDL_GetError() << endl;
+		fontTable.emplace(key, font);
 		return font;
 	}
 }
@@ -33,31 +35,39 @@ SDL_Texture* Resources::GetImage(string file){
 		return i->second;
 	}else{
 		SDL_Texture* texture = IMG_LoadTexture (Game::GetInstance()->GetRenderer(), file.c_str());
+		if(texture == NULL)
+			cout << SDL_GetError() << endl;
 		imageTable.emplace(file, texture);
 		return texture;
 	}
 
 }
 
-Mix_Music* Resources::GetMusic(string file){
-	unordered_map<string, Mix_Music*>::iterator i = musicTable.find(file);
+MIX_Audio* Resources::GetMusic(string file){
+	unordered_map<string, MIX_Audio*>::iterator i = musicTable.find(file);
 
 	if(i != musicTable.end()){
 		return i->second;
 	}else{
-		Mix_Music* music = Mix_LoadMUS (file.c_str());
+		// Music is streamed (decoded while playing).
+		MIX_Audio* music = MIX_LoadAudio (Game::GetInstance()->GetMixer(), file.c_str(), false);
+		if(music == NULL)
+			cout << SDL_GetError() << endl;
 		musicTable.emplace(file, music);
 		return music;
 	}
 }
 
-Mix_Chunk* Resources::GetSound(string file){
-	unordered_map<string, Mix_Chunk*>::iterator i = soundTable.find(file);
+MIX_Audio* Resources::GetSound(string file){
+	unordered_map<string, MIX_Audio*>::iterator i = soundTable.find(file);
 
 	if(i != soundTable.end()){
 		return i->second;
 	}else{
-		Mix_Chunk* sound = Mix_LoadWAV (file.c_str());
+		// Sound effects are decoded up front.
+		MIX_Audio* sound = MIX_LoadAudio (Game::GetInstance()->GetMixer(), file.c_str(), true);
+		if(sound == NULL)
+			cout << SDL_GetError() << endl;
 		soundTable.emplace(file, sound);
 		return sound;
 	}
@@ -65,14 +75,14 @@ Mix_Chunk* Resources::GetSound(string file){
 
 void Resources::ClearSounds(){
 	while(!soundTable.empty()){
-		Mix_FreeChunk(soundTable.begin()->second);
+		MIX_DestroyAudio(soundTable.begin()->second);
 		soundTable.erase(soundTable.begin());
 	}
 }
 
 void Resources::ClearMusic(){
 	while(!musicTable.empty()){
-		Mix_FreeMusic(musicTable.begin()->second);
+		MIX_DestroyAudio(musicTable.begin()->second);
 		musicTable.erase(musicTable.begin());
 	}
 }

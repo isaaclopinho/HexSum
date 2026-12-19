@@ -57,7 +57,7 @@ Archer::Archer(Hex *hex, Player* player) : Unit(hex, player) {
 void Archer::Update(float dt) {
 	Unit::Update(dt);
 	if (ArenaState::selectedUnit == this) {
-		if (InputManager::GetInstance().KeyPress(SDLK_v)) {
+		if (InputManager::GetInstance().KeyPress(SDLK_V)) {
 			ActionIntent(Action::SPECIAL_ABILITY);
 		}
 	}

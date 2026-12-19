@@ -58,9 +58,12 @@ void Sprite::Open(string file){
 		
 
 		if(texture == NULL){
-			cout <<  IMG_GetError() << endl;
+			cout <<  SDL_GetError() << endl;
 		}else{
-			SDL_QueryTexture ( texture , NULL , NULL , &width , &height);
+			float w, h;
+			SDL_GetTextureSize(texture, &w, &h);
+			width = (int)w;
+			height = (int)h;
 		}
 
 		if(rows == 1){
@@ -80,17 +83,17 @@ void Sprite::SetClip(float x, float y, float w, float h){
 }
 
 void Sprite::Render(float x, float y, float angle){
-	SDL_Rect rect;
+	SDL_FRect rect;
 	rect.x = x;
 	rect.y = y;
 	rect.w = clipRect.w*scaleX;
 	rect.h = clipRect.h*scaleY;
 	
 	if(!flipped){
-		if(SDL_RenderCopyEx(Game::GetInstance()->GetRenderer(), texture, &clipRect, &rect, angle, NULL, SDL_FLIP_NONE) != 0)
+		if(!SDL_RenderTextureRotated(Game::GetInstance()->GetRenderer(), texture, &clipRect, &rect, angle, NULL, SDL_FLIP_NONE))
 			cout << SDL_GetError() << endl;
 	}else{
-		if(SDL_RenderCopyEx(Game::GetInstance()->GetRenderer(), texture, &clipRect, &rect, angle, NULL, SDL_FLIP_HORIZONTAL) != 0)
+		if(!SDL_RenderTextureRotated(Game::GetInstance()->GetRenderer(), texture, &clipRect, &rect, angle, NULL, SDL_FLIP_HORIZONTAL))
 					cout << SDL_GetError() << endl;
 	}
 }

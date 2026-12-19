@@ -31,7 +31,10 @@ void InputManager::Update(){
 
     SDL_Event event;
 
-    SDL_GetMouseState(&mouseX, &mouseY);
+    float mx, my;
+    SDL_GetMouseState(&mx, &my);
+    mouseX = (int)mx;
+    mouseY = (int)my;
 
     quitRequested = false;
     updateCounter++;
@@ -43,31 +46,29 @@ void InputManager::Update(){
 
 
         // Se o evento for quit, setar a flag para terminação
-        if(event.type == SDL_QUIT) {
+        if(event.type == SDL_EVENT_QUIT) {
             quitRequested = true;
         }
 
-        if(event.type == SDL_MOUSEBUTTONDOWN) {
+        if(event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
         	mouseState[event.button.button] = true;
         	mouseUpdate[event.button.button] = updateCounter;
 		}
 
-		if(event.type == SDL_MOUSEBUTTONUP) {
+		if(event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
         	mouseState[event.button.button] = false;
         	mouseUpdate[event.button.button] = updateCounter;
         }
 
-        if(!event.key.repeat){
-			if( event.type == SDL_KEYDOWN ) {
-				keyState[event.key.keysym.sym] = true;
-				keyUpdate[event.key.keysym.sym] = updateCounter;
-			}
+        if( event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat ) {
+            keyState[event.key.key] = true;
+            keyUpdate[event.key.key] = updateCounter;
         }
 
-			if( event.type == SDL_KEYUP ) {
-				keyState[event.key.keysym.sym] = false;
-				keyUpdate[event.key.keysym.sym] = updateCounter;
-			}
+        if( event.type == SDL_EVENT_KEY_UP ) {
+            keyState[event.key.key] = false;
+            keyUpdate[event.key.key] = updateCounter;
+        }
 
 
     }

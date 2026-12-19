@@ -8,18 +8,19 @@
 #ifndef SOUND_H_
 #define SOUND_H_
 
-#include "SDL_Mixer.h"
+#include <SDL3_mixer/SDL_mixer.h>
 #include <string>
 
 class Sound {
 private:
-	Mix_Chunk* chunk;
-	int channel;
+	MIX_Audio* audio;
+	MIX_Track* track;
 
 public:
 	Sound();
 	Sound(std::string file);
 
+	// times: extra repetitions (0 = play once, -1 = loop forever).
 	void Play(int);
 	void Stop();
 	void Open(std::string);

@@ -8,7 +8,7 @@
             "program": "${workspaceFolder}/HexSum.exe",
             "cwd": "${workspaceFolder}",
             "MIMode": "gdb",
-            "miDebuggerPath": "C:/MinGW/bin/gdb.exe",
+            "miDebuggerPath": "C:/mingw64/bin/gdb.exe",
             "externalConsole": false,
             "preLaunchTask": "build",
             "setupCommands": [

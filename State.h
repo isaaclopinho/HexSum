@@ -3,7 +3,7 @@
 
 #include "GameObject.h"
 #include "Hexsum/UIElement.h"
-#include "SDL.h"
+#include <SDL3/SDL.h>
 #include <vector>
 #include <memory>
 

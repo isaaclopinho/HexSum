@@ -1,15 +1,17 @@
-# Build HexSum with MinGW + SDL2.
+# Build HexSum with MinGW-w64 (GCC) + SDL3.
 # Usage: mingw32-make        (build)
 #        mingw32-make run    (build and run)
 #        mingw32-make clean
 
 SHELL := cmd.exe
 
-SDL_DIR  ?= C:/SDL2
-CXX      := g++
-CXXFLAGS := -std=c++11 -Dmain=SDL_main -O0 -g -Wall -MMD -MP -I$(SDL_DIR)/include/SDL2
-LDFLAGS  := -L$(SDL_DIR)/lib -static-libgcc -static-libstdc++
-LIBS     := -lmingw32 -lSDL2main -lSDL2_image -lSDL2_ttf -lSDL2_mixer -lSDL2
+MINGW_DIR ?= C:/mingw64
+SDL_DIR   ?= C:/SDL3
+CXX       := $(MINGW_DIR)/bin/g++
+CXXFLAGS  := -std=c++17 -O0 -g -Wall -MMD -MP -I$(SDL_DIR)/include
+# -static bundles the GCC runtime; SDL3 still links to its DLLs via the import libs.
+LDFLAGS   := -static
+LIBS      := $(foreach l,SDL3_mixer SDL3_ttf SDL3_image SDL3,$(SDL_DIR)/lib/lib$(l).dll.a)
 
 TARGET  := HexSum.exe
 OBJDIR  := build
@@ -26,7 +28,7 @@ vpath %.cpp . Hexsum
 all: $(TARGET)
 
 $(TARGET): $(OBJS)
-	$(CXX) $(LDFLAGS) -o $@ $^ $(LIBS)
+	$(CXX) -o $@ $^ $(LDFLAGS) $(LIBS)
 
 $(OBJDIR)/%.o: %.cpp | $(OBJDIR)
 	$(CXX) $(CXXFLAGS) -c $< -o $@

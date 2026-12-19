@@ -1,18 +1,16 @@
 {
     "configurations": [
         {
-            "name": "MinGW",
+            "name": "MinGW-w64",
             "includePath": [
                 "${workspaceFolder}/**",
-                "C:/SDL2/include/SDL2"
+                "C:/SDL3/include"
             ],
-            "defines": [
-                "main=SDL_main"
-            ],
-            "compilerPath": "C:/MinGW/bin/g++.exe",
-            "cStandard": "c11",
-            "cppStandard": "c++11",
-            "intelliSenseMode": "windows-gcc-x86"
+            "defines": [],
+            "compilerPath": "C:/mingw64/bin/g++.exe",
+            "cStandard": "c17",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "windows-gcc-x64"
         }
     ],
     "version": 4
