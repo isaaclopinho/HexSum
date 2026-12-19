@@ -3,6 +3,8 @@
  *
  *  Created on: 17/05/2015
  *      Author: Isaac
+ *
+ * Accumulates elapsed time (seconds).
  */
 
 #ifndef TIMER_H_
@@ -15,6 +17,7 @@ private:
 public:
 	Timer();
 	virtual ~Timer();
+
 	void Update(float dt);
 	void Restart();
 	float Get();

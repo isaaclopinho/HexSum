@@ -6,10 +6,13 @@
  */
 
 #include "Soldier.h"
+#include <iostream>
 #include "ArenaState.h"
 #include "Constants.h"
 #include "../StillAnimation.h"
 #include "../Game.h"
+
+using namespace std;
 
 Soldier::Soldier(Hex *hex, Player* player) : Unit(hex, player) {
 	if (player->color == Player::BLUE) {

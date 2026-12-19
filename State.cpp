@@ -42,6 +42,7 @@ void State::UpdateArray(float dt){
 		objectArray[i]->Update(dt);
 		if(objectArray[i]->IsDead()) {
 			objectArray.erase(objectArray.begin() + i);
+			i--; // the next object moved into slot i
 		}
 	}
 }

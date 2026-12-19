@@ -6,6 +6,11 @@
  */
 
 #include "StillAnimation.h"
+#include <iostream>
+
+#include "Camera.h"
+
+using namespace std;
 
 StillAnimation::StillAnimation(float x, float y, float rotation, Sprite sprite, float timeLimit, bool ends) : sp(sprite) ,timeLimit(timeLimit), oneTimeOnly(ends) {
 	box.SetX(x-sp.GetWidth()/2);
@@ -24,7 +29,6 @@ StillAnimation::StillAnimation(float x, float y, float rotation, Sprite sprite, 
 void StillAnimation::Update(float dt){
 	endTimer.Update(dt);
 	sp.Update(dt);
-	std::cout<<"q"<<std::endl;
 }
 
 void StillAnimation::Render(){

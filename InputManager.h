@@ -3,10 +3,16 @@
  *
  *  Created on: 23/04/2015
  *      Author: Isaac
+ *
+ * Keyboard and mouse state, updated once per frame from SDL events.
  */
 
 #ifndef INPUTMANAGER_H_
 #define INPUTMANAGER_H_
+
+#include <SDL3/SDL.h>
+
+#include <unordered_map>
 
 #define LEFT_ARROW_KEY SDLK_LEFT
 #define RIGHT_ARROW_KEY SDLK_RIGHT
@@ -14,9 +20,6 @@
 #define DOWN_ARROW_KEY SDLK_DOWN
 #define ESCAPE_KEY SDLK_ESCAPE
 #define LEFT_MOUSE_BUTTON SDL_BUTTON_LEFT
-
-#include <SDL3/SDL.h>
-#include <unordered_map>
 
 class InputManager {
 private:

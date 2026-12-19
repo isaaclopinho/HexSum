@@ -7,6 +7,8 @@
 
 #include "UIElement.h"
 
+using namespace std;
+
 UIElement::UIElement(float x, float y, string str) : sp(str,1,0){
 	box.SetX(x-sp.GetWidth()/2);
 	box.SetY(y-sp.GetHeight()/2);

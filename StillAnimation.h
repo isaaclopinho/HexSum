@@ -1,12 +1,18 @@
+/*
+ * StillAnimation.h
+ *
+ * A sprite animation played at a fixed position, optionally removed after
+ * timeLimit seconds.
+ */
 
 #ifndef STILLANIMATION_H_
 #define STILLANIMATION_H_
 
-#include "Sprite.h"
 #include <string>
-#include "Timer.h"
+
 #include "GameObject.h"
-#include "Camera.h"
+#include "Sprite.h"
+#include "Timer.h"
 
 class StillAnimation : public GameObject {
 private:
@@ -17,14 +23,14 @@ private:
 	bool oneTimeOnly;
 
 public:
-	StillAnimation(float, float, float, Sprite, float, bool);
-	void Update(float dt);
-	void Render();
-	bool IsDead();
-	void NotifyCollision(GameObject &other );
-	bool Is(string);
+	StillAnimation(float x, float y, float rotation, Sprite sprite, float timeLimit, bool ends);
+	~StillAnimation() override;
 
-	virtual ~StillAnimation();
+	void Update(float dt) override;
+	void Render() override;
+	bool IsDead() override;
+	void NotifyCollision(GameObject& other) override;
+	bool Is(std::string type) override;
 };
 
 #endif /* STILLANIMATION_H_ */

@@ -7,6 +7,14 @@
 
 #include "Resources.h"
 
+#include <iostream>
+
+#include <SDL3_image/SDL_image.h>
+
+#include "Game.h"
+
+using namespace std;
+
 unordered_map<string, SDL_Texture*> Resources::imageTable;
 unordered_map<string, MIX_Audio*> Resources::musicTable;
 unordered_map<string, MIX_Audio*> Resources::soundTable;

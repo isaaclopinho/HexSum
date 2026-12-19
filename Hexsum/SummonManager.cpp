@@ -13,6 +13,9 @@
 #include "Soldier.h"
 #include "Cleric.h"
 #include "Constants.h"
+#include "Unit.h"
+
+using namespace std;
 
 SummonManager::SummonManager(Unit* king) {
 	this->king = king;

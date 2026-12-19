@@ -3,25 +3,33 @@
  *
  *  Created on: Jun 23, 2015
  *      Author: Vitor
+ *
+ * The player's king. Gains mana from towers and summons units with it.
  */
 
 #ifndef HEXSUM_KING_H_
 #define HEXSUM_KING_H_
 
-#include "Unit.h"
+#include <memory>
+#include <string>
+
 #include "SummonManager.h"
+#include "Unit.h"
 
 class King : public Unit {
 public:
-	King(Hex *hex, Player* player, int initialMana);
-	void BeginTurnSetup();
-	bool Is(std::string type);
-	void Update(float dt);
-	int mana;
-	void PrepareSpecialAbility();
-	void PerformSpecialAbility(Hex *hex);
+	King(Hex* hex, Player* player, int initialMana);
+
+	void BeginTurnSetup() override;
+	bool Is(std::string type) override;
+	void Update(float dt) override;
+	void PrepareSpecialAbility() override;
+	void PerformSpecialAbility(Hex* hex) override;
 	void ShowSummonRange();
-	SummonManager* summonManager;
+
+	int mana;
+	std::unique_ptr<SummonManager> summonManager;
+
 private:
 	Sound sound_invocacao;
 };

@@ -6,7 +6,12 @@
  */
 
 #include "MenuState.h"
+
 #include "../Game.h"
+#include "../InputManager.h"
+#include "SelectState.h"
+
+using namespace std;
 
 MenuState::MenuState() : bg("img/fundo.png",1,0){
 	if (!musicMenu.IsOpen()) {
@@ -39,6 +44,7 @@ void MenuState::Update(float dt){
 	for(int i=0; i<300; i++) {
 		if (InputManager::GetInstance().KeyPress(i)) {
 			Game::GetInstance()->Push(new SelectState());
+			break;
 		}
 	}
 

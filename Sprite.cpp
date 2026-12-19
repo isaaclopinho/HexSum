@@ -1,6 +1,11 @@
-#include "Game.h"
 #include "Sprite.h"
+
+#include <iostream>
+
+#include "Game.h"
 #include "Resources.h"
+
+using namespace std;
 
 Sprite::Sprite(): width(0), height(0), currentFrame(0), timeElapsed(0){
 	texture = NULL;

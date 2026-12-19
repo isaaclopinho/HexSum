@@ -3,6 +3,8 @@
  *
  *  Created on: 23/05/2015
  *      Author: Isaac
+ *
+ * Sound effect; each Play() uses a free mixer track.
  */
 
 #ifndef SOUND_H_

@@ -6,10 +6,13 @@
  */
 
 #include "Archer.h"
+#include <iostream>
 #include "ArenaState.h"
 #include "../InputManager.h"
 #include "../StillAnimation.h"
 #include "../Game.h"
+
+using namespace std;
 
 Archer::Archer(Hex *hex, Player* player) : Unit(hex, player) {
 	if (player->color == Player::BLUE) {

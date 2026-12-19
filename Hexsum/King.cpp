@@ -6,6 +6,7 @@
  */
 
 #include "King.h"
+#include <iostream>
 #include "ArenaState.h"
 #include "../InputManager.h"
 #include "Constants.h"
@@ -14,8 +15,10 @@
 #include "Cleric.h"
 #include "Soldier.h"
 
+using namespace std;
+
 King::King(Hex *hex, Player* player, int initialMana) : Unit(hex, player), mana(initialMana), sound_invocacao("SFX/GERAL/3-invocacaounidade.ogg") {
-	summonManager = new SummonManager(this);
+	summonManager = std::make_unique<SummonManager>(this);
 	owner->SetKing(this);
 	switch (player->color) {
 	case Player::BLUE:

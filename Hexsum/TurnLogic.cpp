@@ -7,6 +7,9 @@
 #include "TurnLogic.h"
 #include <algorithm>
 #include "ArenaState.h"
+#include "Unit.h"
+
+#include <iostream>
 
 TurnLogic::TurnLogic() {
 	indice=-1;
@@ -15,7 +18,9 @@ TurnLogic::TurnLogic() {
 void TurnLogic::PassTurnToNextUnit() {
 	currentTurn++;
 	std::cout<<currentTurn<<std::endl;
-	if (indice < allUnits.size()-1)
+	if (allUnits.empty())
+		return;
+	if (indice < (int) allUnits.size() - 1)
 		indice++;
 	else
 		indice=0;
@@ -23,5 +28,16 @@ void TurnLogic::PassTurnToNextUnit() {
 	ArenaState::selectedUnit->BeginTurnSetup();
 }
 void TurnLogic::RemoveUnit(Unit* unit) {
-	allUnits.erase(std::remove(allUnits.begin(), allUnits.end(), unit), allUnits.end());
+	auto it = std::find(allUnits.begin(), allUnits.end(), unit);
+	if (it == allUnits.end())
+		return;
+	// Keep indice on the unit that is playing now.
+	if (it - allUnits.begin() <= indice && indice > 0)
+		indice--;
+	allUnits.erase(it);
+}
+void TurnLogic::Reset() {
+	allUnits.clear();
+	indice=-1;
+	currentTurn=0;
 }

@@ -8,6 +8,8 @@
 #include "Button.h"
 #include "../InputManager.h"
 
+using namespace std;
+
 Button::Button(int x, int y, string mouseOver, string mouseOut, void (*f)()) :  UIElement(x,y,mouseOut), spMouseOver(mouseOver,1,0), spMouseOut(mouseOut,1,0) {
 	function = f;
 }

@@ -6,13 +6,18 @@
  */
 
 #include "WinState.h"
-#include "MenuState.h"
+
+#include "../Color.h"
 #include "../Game.h"
+#include "../InputManager.h"
+#include "MenuState.h"
+
+using namespace std;
 
 
 WinState::WinState(string texto): bg("img/fundo_preto.jpg",1,0)  {
 	text = texto;
-	text2 = new Text("font/mask.ttf", 80, TextStyle::BLENDED, text, Color::GetColor(255,255,255,0), 450, 330);
+	text2 = std::make_unique<Text>("font/mask.ttf", 80, TextStyle::BLENDED, text, Color::GetColor(255,255,255,0), 450, 330);
 
 }
 
@@ -38,7 +43,8 @@ void WinState::Update(float dt){
 
 	for(int i=0; i<300; i++) {
 		if (InputManager::GetInstance().KeyPress(i)) {
-			Game::GetInstance()->Push(new MenuState());
+			Game::GetInstance()->ChangeState(new MenuState());
+			break;
 		}
 	}
 

@@ -12,6 +12,8 @@
 #include "HexGrid.h"
 #include "Constants.h"
 
+using namespace std;
+
 
 Hex::Hex(int q, int r): q(q), r(r), originalColor(Cor::PADRAO) {
 	unit = NULL;

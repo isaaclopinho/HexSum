@@ -1,10 +1,18 @@
 #include "Game.h"
 
+#include <SDL3_image/SDL_image.h>
+#include <SDL3_ttf/SDL_ttf.h>
+
+#include <iostream>
+
+using namespace std;
+
 Game* Game::instance = NULL;
 
 
 Game::Game(string title, int width, int height)
-	: dt(0), frameStart(0), renderer(NULL), window(NULL), mixer(NULL), musicTrack(NULL) {
+	: dt(0), frameStart(0), renderer(NULL), window(NULL), mixer(NULL), musicTrack(NULL),
+	  storedState(NULL), replaceStack(false) {
 	if(instance == NULL){
 		this->instance = this;
 	}else{
@@ -42,7 +50,6 @@ Game::Game(string title, int width, int height)
 		musicTrack = MIX_CreateTrack(mixer);
 	}
 
-	storedState = NULL;
 	frameStart = SDL_GetTicks();
 }
 
@@ -102,15 +109,27 @@ State& Game::GetCurrentState(){
 }
 
 void Game::Push(State* state){
+	// Only one pending state per frame: drop one requested earlier.
+	if(storedState != NULL && storedState != state)
+		delete storedState;
 	storedState = state;
+	replaceStack = false;
+}
+
+void Game::ChangeState(State* state){
+	Push(state);
+	replaceStack = true;
 }
 
 void Game::Run(){
 	if (storedState != NULL) {
 		stateStack.emplace(storedState);
 		storedState = NULL;
+		replaceStack = false;
 	}
 	while(!stateStack.empty() && !GetCurrentState().QuitRequested()){
+		// Stack changes happen here, between frames, never while a state
+		// is in the middle of its own Update.
 		if(GetCurrentState().PopRequested()){
 			stateStack.pop();
 			if(stateStack.empty())
@@ -118,9 +137,15 @@ void Game::Run(){
 			stateStack.top()->Resume();
 		}
 		if(storedState != NULL){
-			stateStack.top()->Pause();
+			if(replaceStack){
+				while(!stateStack.empty())
+					stateStack.pop();
+			}else{
+				stateStack.top()->Pause();
+			}
 			stateStack.emplace(storedState);
 			storedState = NULL;
+			replaceStack = false;
 		}
 		CalculateDeltaTime();
 		InputManager::GetInstance().Update();

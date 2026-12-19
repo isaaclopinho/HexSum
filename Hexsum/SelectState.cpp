@@ -6,10 +6,15 @@
  */
 
 #include "SelectState.h"
-#include "../Game.h"
-#include "../StillAnimation.h"
 
-StateData * SelectState::stateData = new StateData();
+#include "../Color.h"
+#include "../Game.h"
+#include "ArenaState.h"
+#include "Button.h"
+
+using namespace std;
+
+StateData SelectState::stateData;
 int SelectState::escolhaCampo = 0;
 int SelectState::escolhaRei1 = 0;
 int SelectState::escolhaRei2 = 0;
@@ -27,9 +32,9 @@ SelectState::SelectState():  bg("img/Pre-Jogo/pre_jogo_fundo.png", 1, 0), cortin
 
 	restartTimer = false;
 
-	text1 = new Text("font/mask.ttf", 26, TextStyle::BLENDED, "CRAZY FREEZING", Color::GetColor(0,0,0,0), 555, 200);
-	text2 = new Text("font/mask.ttf", 26, TextStyle::BLENDED, "FLORESTA ENCANTADA", Color::GetColor(0,0,0,0), 535, 200);
-	text4 = new Text("font/mask.ttf", 26, TextStyle::BLENDED, "DIES IRAE", Color::GetColor(0,0,0,0), 590, 200);
+	text1 = std::make_unique<Text>("font/mask.ttf", 26, TextStyle::BLENDED, "CRAZY FREEZING", Color::GetColor(0,0,0,0), 555, 200);
+	text2 = std::make_unique<Text>("font/mask.ttf", 26, TextStyle::BLENDED, "FLORESTA ENCANTADA", Color::GetColor(0,0,0,0), 535, 200);
+	text4 = std::make_unique<Text>("font/mask.ttf", 26, TextStyle::BLENDED, "DIES IRAE", Color::GetColor(0,0,0,0), 590, 200);
 
 	rei1.Open("img/Pre-Jogo/statua_rei_azul.png"); //azul
 	rei2.Open("img/Pre-Jogo/statua_rei_verde.png"); //verde
@@ -238,11 +243,12 @@ void SelectState::NextState() {
 	}
 	else if (vez == 1 && escolhaRei2 != 0){
 		vez++;
-		stateData->SetRei1(escolhaRei1);
-		stateData->SetRei2(escolhaRei2);
+		stateData.SetRei1(escolhaRei1);
+		stateData.SetRei2(escolhaRei2);
 	}
 	else if (vez == 2 && escolhaCampo != 0) {
-		stateData->SetCampo(escolhaCampo);
-		Game::GetInstance()->Push(new ArenaState(8, 6, *stateData));
+		stateData.SetCampo(escolhaCampo);
+		// The match replaces menu + selection (it never returns to them).
+		Game::GetInstance()->ChangeState(new ArenaState(8, 6, stateData));
 	}
 }

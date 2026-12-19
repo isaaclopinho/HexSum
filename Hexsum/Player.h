@@ -3,6 +3,8 @@
  *
  *  Created on: Jun 11, 2015
  *      Author: Vitor
+ *
+ * A player: team color and king.
  */
 
 #ifndef HEXSUM_PLAYER_H_
@@ -12,21 +14,19 @@
 
 class Player {
 public:
-	enum Color{
+	enum Color {
 		RED,
 		BLUE,
 		GREEN,
 		PURPLE
 	};
+
 	Player(Color color);
+	void SetKing(GameObject* king);
+
 	Color color;
-	GameObject *king;
-	void SetKing(GameObject* _king);
-
-
-
+	// Not owned: the King unit lives in the ArenaState object array.
+	GameObject* king;
 };
-
-
 
 #endif /* HEXSUM_PLAYER_H_ */

@@ -3,6 +3,8 @@
  *
  *  Created on: 23/05/2015
  *      Author: Isaac
+ *
+ * Background music, played on the mixer's music track.
  */
 
 #ifndef MUSIC_H_

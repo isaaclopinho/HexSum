@@ -3,35 +3,41 @@
  *
  *  Created on: 24/05/2015
  *      Author: Isaac
+ *
+ * A line of text rendered with SDL_ttf into its own texture.
  */
 
 #ifndef TEXT_H_
 #define TEXT_H_
 
-#include "string"
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
-#include "Geometry.h"
 
-enum TextStyle{SOLID, SHADED, BLENDED};
+#include <string>
+
+enum TextStyle { SOLID, SHADED, BLENDED };
 
 class Text {
-
 private:
-	void RemakeTexture();
 	TTF_Font* font;
 	SDL_Texture* texture;
-	std::string text ;
+	std::string text;
 	TextStyle style;
 	int fontSize;
 	SDL_Color color;
 
+	void RemakeTexture();
 
 public:
-	SDL_Rect box ;
+	SDL_Rect box;
 
-	Text (std::string fontFile, int fontSize, TextStyle style, std::string text,SDL_Color color, int x, int y);
+	Text(std::string fontFile, int fontSize, TextStyle style, std::string text, SDL_Color color, int x, int y);
 	~Text();
+
+	// Owns a texture: not copyable.
+	Text(const Text&) = delete;
+	Text& operator=(const Text&) = delete;
+
 	void Render(int cameraX, int cameraY);
 	void SetPos(int x, int y, bool centerX, bool centerY);
 	void SetText(std::string text);

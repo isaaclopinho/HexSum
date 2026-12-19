@@ -3,23 +3,24 @@
  *
  *  Created on: 11/07/2015
  *      Author: Thiago
+ *
+ * Pre-match screen: each player picks a king, then the arena is chosen.
  */
 
 #ifndef HEXSUM_SELECTSTATE_H_
 #define HEXSUM_SELECTSTATE_H_
 
-#include "../State.h"
-#include "../Sprite.h"
-#include "../Text.h"
-#include "../GameObject.h"
-#include "../Color.h"
-#include "Image.h"
-#include "Button.h"
-#include "ArenaState.h"
-#include "StateData.h"
-#include "../Timer.h"
+#include <memory>
 
-class SelectState: public State {
+#include "../Geometry.h"
+#include "../Sprite.h"
+#include "../State.h"
+#include "../Text.h"
+#include "../Timer.h"
+#include "Image.h"
+#include "StateData.h"
+
+class SelectState : public State {
 private:
 	Sprite bg;
 	Sprite rei1, rei2, rei3, rei4, rei1col, rei2col, rei3col, rei4col;
@@ -31,17 +32,19 @@ private:
 	int xCampo1, xCampo2, xCampo3, xCampo4, yCampo1, yCampo2, yCampo3, yCampo4;
 	static int vez, escolhaRei1, escolhaRei2, escolhaCampo;
 	Rect boxRei1, boxRei2, boxRei3, boxRei4, boxCampo1, boxCampo2, boxCampo3, boxCampo4;
-	static StateData *stateData;
+	static StateData stateData;
 	Timer timer;
 	bool restartTimer;
-	Text *text1, *text2, *text4;
+	std::unique_ptr<Text> text1, text2, text4;
 
 public:
 	SelectState();
-	void Update(float dt);
-	void Render();
-	void Pause();
-	void Resume();
+
+	void Update(float dt) override;
+	void Render() override;
+	void Pause() override;
+	void Resume() override;
+
 	void OnClick();
 	void MoveCortina(float vel);
 	int GetCampo();

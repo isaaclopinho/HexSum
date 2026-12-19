@@ -8,18 +8,23 @@
 
 #include "HexGrid.h"
 #include <algorithm>
+#include <cstdlib>
+
+using namespace std;
 
 vector<Hex> HexGrid::hex_directions;
 
-HexGrid::HexGrid(int _n, int _m) : n(_n), m(_m) {
+HexGrid::HexGrid(int _n, int _m) : n(_n), m(_m), invalidHex(30, 30) {
 	PopulateGrid();
-	hex_directions.emplace_back(Hex(1,0));
-	hex_directions.emplace_back(Hex(1,-1));
-	hex_directions.emplace_back(Hex(0,-1));
-	hex_directions.emplace_back(Hex(-1,0));
-	hex_directions.emplace_back(Hex(-1,1));
-	hex_directions.emplace_back(Hex(0,1));
-
+	// Static: shared by every grid, so fill it only once.
+	if (hex_directions.empty()) {
+		hex_directions.emplace_back(Hex(1,0));
+		hex_directions.emplace_back(Hex(1,-1));
+		hex_directions.emplace_back(Hex(0,-1));
+		hex_directions.emplace_back(Hex(-1,0));
+		hex_directions.emplace_back(Hex(-1,1));
+		hex_directions.emplace_back(Hex(0,1));
+	}
 }
 bool HexGrid::HexValido(Hex hex) {
 	if (hex.GetQ() > (n-1) || hex.GetQ() < -(n-1))
@@ -78,8 +83,16 @@ Hex& HexGrid::At(int indice) {
 Hex& HexGrid::At(int q, int r) {
 	if (HexValido(Hex(q, r)))
 		return hexagons[n*(m+r) + RecursivaBR(m, r) + max(r, 0) + q];
-	Hex hex(30,30);
-	return hex;
+
+	// Off the board. This used to return a reference to a local variable,
+	// so callers read and wrote freed stack memory (random crashes near the
+	// board edges). Return a member instead, reset to "blocked, nothing on
+	// it" in case a caller changed it.
+	invalidHex.isEmpty = false;
+	invalidHex.isTower = false;
+	invalidHex.unit = NULL;
+	invalidHex.tower = NULL;
+	return invalidHex;
 }
 
 int HexGrid::size() {

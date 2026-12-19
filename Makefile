@@ -8,7 +8,8 @@ SHELL := cmd.exe
 MINGW_DIR ?= C:/mingw64
 SDL_DIR   ?= C:/SDL3
 CXX       := $(MINGW_DIR)/bin/g++
-CXXFLAGS  := -std=c++17 -O0 -g -Wall -MMD -MP -I$(SDL_DIR)/include
+# _GLIBCXX_ASSERTIONS: bounds-checked std::vector etc. (aborts on bad index).
+CXXFLAGS  := -std=c++17 -O0 -g -Wall -D_GLIBCXX_ASSERTIONS -MMD -MP -I$(SDL_DIR)/include
 # -static bundles the GCC runtime; SDL3 still links to its DLLs via the import libs.
 LDFLAGS   := -static
 LIBS      := $(foreach l,SDL3_mixer SDL3_ttf SDL3_image SDL3,$(SDL_DIR)/lib/lib$(l).dll.a)

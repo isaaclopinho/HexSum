@@ -7,6 +7,8 @@
 
 #include "Image.h"
 
+using namespace std;
+
 
 Image::Image(int x, int y, string str) : UIElement(x,y,str) {
 

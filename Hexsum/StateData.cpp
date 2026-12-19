@@ -8,8 +8,7 @@
 #include "StateData.h"
 #include <stdio.h>
 
-StateData::StateData() {
-
+StateData::StateData() : rei1(RED), rei2(BLUE), campo(FLORESTA) {
 }
 
 void StateData::SetRei1(int rei1) {

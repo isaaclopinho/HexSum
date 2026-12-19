@@ -6,20 +6,18 @@
  */
 
 #include "ArenaState.h"
-#include "HexGrid.h"
-#include "../InputManager.h"
+
+#include <algorithm>
+
+#include "../Color.h"
 #include "../Game.h"
-#include "Archer.h"
-#include "Hex.h"
-#include "Unit.h"
-#include "Soldier.h"
-#include "Archer.h"
-#include "King.h"
-#include <stdio.h>
-#include "MenuState.h"
+#include "../InputManager.h"
 #include "Constants.h"
-#include "Tower.h"
+#include "King.h"
+#include "MenuState.h"
 #include "WinState.h"
+
+using namespace std;
 
 HexGrid* ArenaState::grid = NULL;
 Unit* ArenaState::selectedInfoUnit = NULL;
@@ -37,6 +35,12 @@ bool ArenaState::help = false;
 vector<Tower*> ArenaState::towers;
 
 ArenaState::ArenaState(int n, int m, StateData stateData) {
+	// Start from a clean slate (statics outlive a match).
+	ResetState();
+	turnLogic.Reset();
+	towers.clear();
+	selectedUnit = NULL;
+
 	tipoCampo = (int)stateData.campo;
 	player1 = new Player(static_cast<Player::Color>((int)stateData.rei1));
 	player2 = new Player(static_cast<Player::Color>((int)stateData.rei2));
@@ -79,7 +83,7 @@ ArenaState::ArenaState(int n, int m, StateData stateData) {
 
 	muteButton = new Button(127, 114, "img/Main UI cortada/Botoes/sound_button_hover.png","img/Main UI cortada/Botoes/sound_button.png",  &MuteButton);
 	helpButton = new Button(196, 114, "img/Main UI cortada/Botoes/help_button_hover.png","img/Main UI cortada/Botoes/help_button.png",  &HelpButton);
-	sairButton = new Button(928+22, 57+21, "img/Main UI cortada/Botoes/botao_sairhover.png", "img/Main UI cortada/Botoes/botao_sair.png", &HelpButton);
+	sairButton = std::make_unique<Button>(928+22, 57+21, "img/Main UI cortada/Botoes/botao_sairhover.png", "img/Main UI cortada/Botoes/botao_sair.png", &HelpButton);
 	AddUIElement(new Button(125, 51, "img/Main UI cortada/Botoes/menu_button_hover.png","img/Main UI cortada/Botoes/menu_button.png",  &MenuButton)) ;
 	AddUIElement(new Button(50, 114, "img/Main UI cortada/Botoes/pause_button_hover.png","img/Main UI cortada/Botoes/pause_button.png",  &PauseButton)) ;
 	AddUIElement(muteButton) ;
@@ -100,9 +104,9 @@ ArenaState::ArenaState(int n, int m, StateData stateData) {
 	spellButton = new Button(674+45, 656+44, "img/Main UI cortada/Botoes/spell_hover.png", "img/Main UI cortada/Botoes/spell.png", &SelectedUnitSpell);
 	passButton = new Button(589+50, 701+22, "img/Main UI cortada/Botoes/pass_cimahover.png", "img/Main UI cortada/Botoes/pass_cima.png", &PassTurn);
 
-	archerButton = new Button(906, 668, "img/Main UI cortada/Fotos/archer.png", "img/Main UI cortada/Fotos/archer.png", &SelectArcher);
-	soldierButton = new Button(1045, 668, "img/Main UI cortada/Fotos/soldier.png", "img/Main UI cortada/Fotos/soldier.png", &SelectSoldier);
-	clericButton = new Button(1177, 668, "img/Main UI cortada/Fotos/cleric.png", "img/Main UI cortada/Fotos/cleric.png", &SelectCleric);
+	archerButton = std::make_unique<Button>(906, 668, "img/Main UI cortada/Fotos/archer.png", "img/Main UI cortada/Fotos/archer.png", &SelectArcher);
+	soldierButton = std::make_unique<Button>(1045, 668, "img/Main UI cortada/Fotos/soldier.png", "img/Main UI cortada/Fotos/soldier.png", &SelectSoldier);
+	clericButton = std::make_unique<Button>(1177, 668, "img/Main UI cortada/Fotos/cleric.png", "img/Main UI cortada/Fotos/cleric.png", &SelectCleric);
 
 	AddUIElement(attackButton);
 	AddUIElement(passButton);
@@ -112,17 +116,18 @@ ArenaState::ArenaState(int n, int m, StateData stateData) {
 	Setup();
 	turnLogic.PassTurnToNextUnit();
 
-	ap = new Text("font/mask.ttf", 26, TextStyle::BLENDED, " ", Color::GetColor(0,0,0,0), 230, 645);
-	atk = new Text("font/mask.ttf", 26, TextStyle::BLENDED, " ", Color::GetColor(0,0,0,0), 230, 675);
-	apInfo = new Text("font/mask.ttf", 26, TextStyle::BLENDED, " ", Color::GetColor(0,0,0,0), 996, 645);
-	atkInfo = new Text("font/mask.ttf", 26, TextStyle::BLENDED, " ", Color::GetColor(0,0,0,0), 996, 675);
-	pauseText = new Text("font/mask.ttf", 100, TextStyle::BLENDED, "Paused", Color::GetColor(0,0,0,0), 487, 330);
+	ap = std::make_unique<Text>("font/mask.ttf", 26, TextStyle::BLENDED, " ", Color::GetColor(0,0,0,0), 230, 645);
+	atk = std::make_unique<Text>("font/mask.ttf", 26, TextStyle::BLENDED, " ", Color::GetColor(0,0,0,0), 230, 675);
+	apInfo = std::make_unique<Text>("font/mask.ttf", 26, TextStyle::BLENDED, " ", Color::GetColor(0,0,0,0), 996, 645);
+	atkInfo = std::make_unique<Text>("font/mask.ttf", 26, TextStyle::BLENDED, " ", Color::GetColor(0,0,0,0), 996, 675);
+	pauseText = std::make_unique<Text>("font/mask.ttf", 100, TextStyle::BLENDED, "Paused", Color::GetColor(0,0,0,0), 487, 330);
+	turnText = std::make_unique<Text>("font/mask.ttf", 80, TextStyle::BLENDED, " ", Color::GetColor(0,0,0,0), 230, 20);
 
-	manas.push_back(new Text("font/mask.ttf", 18, TextStyle::BLENDED, MakeText("",Constants::custoManaArcher), Color::GetColor(0,0,0,0), 944, 698));
-	manas.push_back(new Text("font/mask.ttf", 18, TextStyle::BLENDED, MakeText("",Constants::custoManaSoldier), Color::GetColor(0,0,0,0), 1082,698));
-	manas.push_back(new Text("font/mask.ttf", 18, TextStyle::BLENDED, MakeText("",Constants::custoManaCleric), Color::GetColor(0,0,0,0), 1216, 698));
-	manas.push_back(new Text("font/mask.ttf", 18, TextStyle::BLENDED, " ", Color::GetColor(0,0,0,0), 154, 698));
-	manas.push_back(new Text("font/mask.ttf", 18, TextStyle::BLENDED, " ", Color::GetColor(0,0,0,0), 1123, 698));
+	manas.push_back(std::make_unique<Text>("font/mask.ttf", 18, TextStyle::BLENDED, MakeText("",Constants::custoManaArcher), Color::GetColor(0,0,0,0), 944, 698));
+	manas.push_back(std::make_unique<Text>("font/mask.ttf", 18, TextStyle::BLENDED, MakeText("",Constants::custoManaSoldier), Color::GetColor(0,0,0,0), 1082,698));
+	manas.push_back(std::make_unique<Text>("font/mask.ttf", 18, TextStyle::BLENDED, MakeText("",Constants::custoManaCleric), Color::GetColor(0,0,0,0), 1216, 698));
+	manas.push_back(std::make_unique<Text>("font/mask.ttf", 18, TextStyle::BLENDED, " ", Color::GetColor(0,0,0,0), 154, 698));
+	manas.push_back(std::make_unique<Text>("font/mask.ttf", 18, TextStyle::BLENDED, " ", Color::GetColor(0,0,0,0), 1123, 698));
 
 	musicArena.Open("music/"+GetPrefixo()+"_musica.mp3");
 	musicArena.Play(-1);
@@ -152,6 +157,8 @@ string ArenaState::GetPrefixo() {
 			return "Castelo";
 			break;
 		}
+	// Used to fall off the end without returning (undefined behavior).
+	return "Floresta";
 }
 
 void ArenaState::Setup() {
@@ -188,6 +195,19 @@ void ArenaState::Setup() {
 }
 
 ArenaState::~ArenaState() {
+	ResetState();
+	// Units and towers (in objectArray) are destroyed after this body runs;
+	// their destructors only touch the static pointers, never the grid.
+	turnLogic.Reset();
+	towers.clear();
+	selectedUnit = NULL;
+	selectedInfoUnit = NULL;
+	delete grid;
+	grid = NULL;
+	delete player1;
+	player1 = NULL;
+	delete player2;
+	player2 = NULL;
 }
 
 void ArenaState::Update(float dt) {
@@ -299,10 +319,10 @@ void ArenaState::RenderHUD(){
 	ap->Render(0,0);
 	atk->Render(0,0);
 
-	if(turnLogic.currentTurn <= 9)
-		Text("font/mask.ttf", 80, TextStyle::BLENDED, MakeText("0",turnLogic.currentTurn), Color::GetColor(0,0,0,0), 230, 20).Render(0,0);
-	else
-		Text("font/mask.ttf", 80, TextStyle::BLENDED, MakeText("",turnLogic.currentTurn), Color::GetColor(0,0,0,0), 230, 20).Render(0,0);
+	string turn = MakeText(turnLogic.currentTurn <= 9 ? "0" : "", turnLogic.currentTurn);
+	if(turnText->GetText() != turn)
+		turnText->SetText(turn);
+	turnText->Render(0,0);
 
 	if(ArenaState::pause){
 		pauseText->Render(0,0);
@@ -313,7 +333,7 @@ void ArenaState::RenderHUD(){
 		sairButton->Render();
 	}
 
-	for(int i=0; i < selectedUnit->hp;i++){
+	for(int i=0; i < min(selectedUnit->hp, (int) hpBar.size());i++){
 		hpBar[i].Render(44,708-i*13,0);
 	}
 
@@ -352,7 +372,7 @@ void ArenaState::RenderInformations(){
 				apInfo->Render(0,0);
 				atkInfo->Render(0,0);
 
-				for(int i=0; i < ArenaState::selectedInfoUnit->hp;i++){
+				for(int i=0; i < min(ArenaState::selectedInfoUnit->hp, (int) hpBarInfo.size());i++){
 					hpBarInfo[i].Render(1220,708-i*13,0);
 				}
 
@@ -391,7 +411,7 @@ void ArenaState::RenderInformations(){
 			apInfo->Render(0,0);
 			atkInfo->Render(0,0);
 
-			for(int i=0; i < ArenaState::selectedInfoUnit->hp;i++){
+			for(int i=0; i < min(ArenaState::selectedInfoUnit->hp, (int) hpBarInfo.size());i++){
 				hpBarInfo[i].Render(1220,708-i*13,0);
 			}
 
@@ -432,10 +452,12 @@ void ArenaState::MidTower(int turns){
 			ArenaState::grid->GetNeighbor(grid->At(0,0), i).height=0;
 			ArenaState::grid->GetNeighbor(grid->At(0,0), i).originalHeight=0;
 			ArenaState::grid->GetNeighbor(grid->At(0,0), i).isEmpty=true;
-			Tower* tower = new Tower(&grid->At(0,0));
-			towers.emplace_back(tower);
-			AddObject(tower);
 		}
+		// One tower in the middle (this used to create one per direction,
+		// six towers stacked on the same hex).
+		Tower* tower = new Tower(&grid->At(0,0));
+		towers.emplace_back(tower);
+		AddObject(tower);
 	}
 }
 
@@ -464,8 +486,8 @@ void ArenaState::PassTurn(){
 }
 
 void ArenaState::MenuButton(){
-	Game::GetInstance()->Push(new MenuState());
-	ResetState();
+	// Replaces the whole stack: this match is destroyed next frame.
+	Game::GetInstance()->ChangeState(new MenuState());
 }
 
 void ArenaState::PauseButton(){
@@ -483,8 +505,8 @@ void ArenaState::HelpButton(){
 }
 
 void ArenaState::Win(string text){
-	Game::GetInstance()->Push(new WinState(text));
-	ResetState();
+	// Replaces the whole stack: this match is destroyed next frame.
+	Game::GetInstance()->ChangeState(new WinState(text));
 }
 
 void ArenaState::ResetState(){
@@ -495,11 +517,6 @@ void ArenaState::ResetState(){
 	ArenaState::passou = false;
 	ArenaState::summonSelecionado=0;
 	ArenaState::selectedInfoUnit = NULL;
-	turnLogic.allUnits.clear();
-	turnLogic.currentTurn = 0;
-
-	for(int i=0; i < (int) towers.size(); i++)
-		towers[i]->owner = NULL;
 }
 
 string ArenaState::MakeText(string t1, int t2){

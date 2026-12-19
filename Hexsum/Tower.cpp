@@ -7,6 +7,8 @@
 
 #include "Tower.h"
 
+using namespace std;
+
 Tower::Tower(Hex* hex) {
 	animating=false;
 	sp.Open("img/torre.png");

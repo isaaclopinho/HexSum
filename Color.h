@@ -3,6 +3,8 @@
  *
  *  Created on: 13/06/2015
  *      Author: Isaac
+ *
+ * Helper to build an SDL_Color.
  */
 
 #ifndef COLOR_H_
@@ -12,13 +14,12 @@
 
 class Color {
 public:
-	static SDL_Color GetColor(int r, int g, int b, int a){
+	static SDL_Color GetColor(int r, int g, int b, int a) {
 		SDL_Color color;
-		color.a = a;
 		color.r = r;
 		color.g = g;
 		color.b = b;
-
+		color.a = a;
 		return color;
 	}
 };

@@ -3,17 +3,16 @@
  *
  *  Created on: 12/06/2015
  *      Author: Isaac
+ *
+ * Title screen: any key goes to the king/arena selection.
  */
 
 #ifndef HEXSUM_MENUSTATE_H_
 #define HEXSUM_MENUSTATE_H_
-#include "../State.h"
-#include "SelectState.h"
-#include "Image.h"
-#include "Button.h"
-#include "../Sprite.h"
+
 #include "../Music.h"
-#include "../InputManager.h"
+#include "../Sprite.h"
+#include "../State.h"
 
 class MenuState : public State {
 private:
@@ -23,11 +22,10 @@ private:
 public:
 	MenuState();
 
-	void Update(float dt);
-	void Render();
-	void Pause();
-	void Resume();
-
+	void Update(float dt) override;
+	void Render() override;
+	void Pause() override;
+	void Resume() override;
 };
 
 #endif /* HEXSUM_MENUSTATE_H_ */

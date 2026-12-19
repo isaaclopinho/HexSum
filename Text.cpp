@@ -1,4 +1,7 @@
 #include "Text.h"
+
+#include <iostream>
+
 #include "Resources.h"
 #include "Game.h"
 #include "Color.h"
@@ -102,4 +105,8 @@ void Text::SetStyle(TextStyle style){
 void Text::SetText(std::string text){
 	this->text = text;
 	RemakeTexture();
+}
+
+std::string Text::GetText(){
+	return text;
 }

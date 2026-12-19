@@ -6,11 +6,14 @@
  */
 
 #include "Cleric.h"
+#include <iostream>
 #include "ArenaState.h"
 #include "Constants.h"
 #include "../InputManager.h"
 #include "../Game.h"
 #include "../StillAnimation.h"
+
+using namespace std;
 
 Cleric::Cleric(Hex* hex, Player* player) : Unit(hex, player){
 	if (player->color == Player::BLUE) {
@@ -79,6 +82,8 @@ void Cleric::PrepareSpecialAbility() {
 	ShowSummonRange();
 }
 void Cleric::PerformSpecialAbility(Hex* hex) {
+	if (hex == NULL || hex->unit == NULL)
+		return;
 	SetAnimacao(AnimationType::CASTING);
 	Game::GetInstance()->GetCurrentState().AddObject(new StillAnimation(hex->center.x, hex->center.y-85, 0, Sprite("img/escudo.png", 37, 0.03), 1, true));
 	static_cast<Unit*>(hex->unit)->hasDivineShield=true;

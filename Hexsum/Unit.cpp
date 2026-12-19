@@ -6,6 +6,8 @@
  */
 
 #include "Unit.h"
+#include <iostream>
+#include <cmath>
 #include "ArenaState.h"
 #include "../InputManager.h"
 #include "Constants.h"
@@ -13,7 +15,9 @@
 #include "../StillAnimation.h"
 #include "Tower.h"
 
-Unit::Unit(Hex* hex, Player* player) :sound_move("SFX/Cleric/walk.ogg"), sound_damage("SFX/GERAL/dano3.ogg"), sound_attack("SFX/King/attack.ogg"){
+using namespace std;
+
+Unit::Unit(Hex* hex, Player* player) :sound_move("SFX/Cleric/walk.ogg"), sound_attack("SFX/King/attack.ogg"), sound_damage("SFX/GERAL/dano3.ogg"){
 	hasDivineShield=false;
 	highlightUnit=true;
 	unHighlightUnit=false;
@@ -36,6 +40,14 @@ Unit::Unit(Hex* hex, Player* player) :sound_move("SFX/Cleric/walk.ogg"), sound_d
 	//	location->Highlight(Hex::Cor::VERMELHO);
 	//string pathSound = "SFX/"+GetUnitName();
 	//sound_move.Open(pathSound+"/walk.ogg");
+}
+Unit::~Unit() {
+	// Do not leave the HUD pointing at a deleted unit.
+	if (ArenaState::selectedInfoUnit == this)
+		ArenaState::selectedInfoUnit = NULL;
+	if (ArenaState::selectedUnit == this)
+		ArenaState::selectedUnit = NULL;
+	ArenaState::turnLogic.RemoveUnit(this);
 }
 void Unit::SetAnimacao(AnimationType animationType){
 	animating=true;
@@ -132,13 +144,16 @@ void Unit::CaptureTower(Hex* hex) {
 void Unit::TakeAction(Action action, Hex* hex) {
 	if(!ArenaState::pause){
 		//if (!unHighlightUnit) { Descomentar para clicar no hex só se a parada tiver descido
-		if (hex != NULL)
+		if (hex != NULL) {
 			if(hex->center.x > location->center.x)
 				facingRight = true;
 			else if(hex->center.x< location->center.x)
 				facingRight = false;
+		}
 			switch (action) {
 				case Action::MOVE:
+					if (hex == NULL)
+						break;
 					if (ap >= 1) {
 						if (hex->isEmpty) {
 							MoveTo(hex);
@@ -151,6 +166,8 @@ void Unit::TakeAction(Action action, Hex* hex) {
 					}
 					break;
 				case Action::ATTACK:
+					if (hex == NULL || hex->unit == NULL)
+						break;
 					if (ap >= 2) {
 						AttackUnit(static_cast<Unit*>(hex->unit));
 						ap-=2;
@@ -368,8 +385,12 @@ void Unit::Render() {
 }
 bool Unit::IsDead() {
 	if (hp<=0 && !animating) {
-		location->unit = NULL;
-		location->UnHighlight();
+		// Another unit may already stand on this hex (it was freed when hp
+		// reached 0); only clear it if it is still ours.
+		if (location->unit == this) {
+			location->unit = NULL;
+			location->UnHighlight();
+		}
 		Game::GetInstance()->GetCurrentState().AddObject(new StillAnimation(location->box.x+23, location->box.y-25, 0, Sprite("img/death.png",37, 0.03), 1, true));
 		return true;
 	}
