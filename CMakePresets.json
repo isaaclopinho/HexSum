@@ -1,0 +1,38 @@
+{
+	"version": 6,
+	"configurePresets": [
+		{
+			"name": "debug",
+			"displayName": "Debug",
+			"description": "Uses an installed SDL3 if found, otherwise downloads it.",
+			"generator": "Ninja",
+			"binaryDir": "${sourceDir}/build/debug",
+			"cacheVariables": {
+				"CMAKE_BUILD_TYPE": "Debug"
+			}
+		},
+		{
+			"name": "release",
+			"displayName": "Release",
+			"inherits": "debug",
+			"binaryDir": "${sourceDir}/build/release",
+			"cacheVariables": {
+				"CMAKE_BUILD_TYPE": "Release"
+			}
+		},
+		{
+			"name": "debug-local-sdl",
+			"displayName": "Debug (SDL3 in C:/SDL3)",
+			"description": "Uses the prebuilt SDL3 MinGW packages merged into C:/SDL3.",
+			"inherits": "debug",
+			"cacheVariables": {
+				"CMAKE_PREFIX_PATH": "C:/SDL3"
+			}
+		}
+	],
+	"buildPresets": [
+		{ "name": "debug", "configurePreset": "debug" },
+		{ "name": "release", "configurePreset": "release" },
+		{ "name": "debug-local-sdl", "configurePreset": "debug-local-sdl" }
+	]
+}

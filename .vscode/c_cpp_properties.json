@@ -1,12 +1,8 @@
 {
     "configurations": [
         {
-            "name": "MinGW-w64",
-            "includePath": [
-                "${workspaceFolder}/**",
-                "C:/SDL3/include"
-            ],
-            "defines": [],
+            "name": "CMake",
+            "compileCommands": "${workspaceFolder}/build/debug/compile_commands.json",
             "compilerPath": "C:/mingw64/bin/g++.exe",
             "cStandard": "c17",
             "cppStandard": "c++17",

@@ -17,20 +17,23 @@ Dois jogadores se revezam comandando um rei e invocando unidades (soldado, arque
 | `V` | Habilidade especial (rei, arqueiro, clérigo) |
 | `Z` | Passar a vez da unidade |
 | `Esc` | Sair |
+| `F11` | Tela cheia |
+| `F3` | Overlay de debug (FPS, objetos, caixas) |
 
 ## Estrutura
 
 ```
-*.cpp / *.h      Engine: Game (loop e states), Sprite, Text, Sound, Music,
-                 Resources (cache de assets), InputManager, Camera, Geometry
-Hexsum/          Código do jogo: states (menu, seleção, arena, vitória),
-                 unidades, grade hexagonal, UI
+engine/          A engine (a mesma da branch master): Game, State, GameObject,
+                 Sprite, Text, Sound, Music, Resources, InputManager, Camera...
+game/            O HexSum: states (menu, seleção, arena, vitória), unidades,
+                 grade hexagonal, torres e HUD
 img/             Imagens: units/<unidade>/<cor>/, arenas/<arena>/, ui/,
                  select/, tower/, effects/
 sounds/ music/   Efeitos sonoros e músicas
 font/            Fontes
-SDL3*.dll        DLLs do SDL3 (64 bits), necessárias para rodar
 ```
+
+A documentação da engine (classes, loop principal, como fazer um jogo novo) está no README da branch `master`.
 
 ## Convenções de código
 
@@ -39,36 +42,36 @@ SDL3*.dll        DLLs do SDL3 (64 bits), necessárias para rodar
   constantes e valores de enum em `UPPER_SNAKE_CASE`.
 - Assets em `snake_case` minúsculo.
 - `nullptr`, getters `const`, `override` nas classes derivadas e ownership
-  explícito (`std::unique_ptr`, ou um comentário dizendo quem é o dono).
+  explícito (`std::unique_ptr`, `CreateObject`, ou um comentário dizendo quem é o dono).
 - Erros vão para `SDL_Log`; nada de `cout` de debug.
-
-## Requisitos (Windows)
-
-- **MinGW-w64 com GCC** (64 bits). Testado com o GCC 16.2 do [WinLibs](https://winlibs.com/) (UCRT, posix-seh), extraído em `C:\mingw64`.
-- **SDL3 para MinGW**: os pacotes `*-devel-*-mingw` dos releases oficiais, com a pasta `x86_64-w64-mingw32` de cada um mesclada em `C:\SDL3`:
-  - [SDL3](https://github.com/libsdl-org/SDL/releases) 3.4.22
-  - [SDL3_image](https://github.com/libsdl-org/SDL_image/releases) 3.4.10
-  - [SDL3_mixer](https://github.com/libsdl-org/SDL_mixer/releases) 3.2.6
-  - [SDL3_ttf](https://github.com/libsdl-org/SDL_ttf/releases) 3.2.2
-
-Se instalar em outras pastas, passe os caminhos para o make: `mingw32-make MINGW_DIR=D:/gcc SDL_DIR=D:/libs/SDL3`.
 
 ## Compilar e rodar
 
-Com `C:\mingw64\bin` no PATH:
+Precisa de CMake 3.26+, um compilador C++17 (GCC, Clang ou MSVC) e Git. Funciona no Windows, no Linux e no macOS.
 
 ```sh
-mingw32-make        # compila (objetos em build/, gera HexSum.exe na raiz)
-mingw32-make run    # compila e roda
-mingw32-make clean  # apaga build/ e o exe
+cmake --preset debug               # configura (build/debug)
+cmake --build --preset debug       # compila
+cmake --build --preset debug --target run    # compila e roda
 ```
 
-O jogo precisa rodar a partir da raiz do repositório, para encontrar `img/`, `font/`, `music/`, `sounds/` e as DLLs.
+O executável e tudo de que ele precisa (DLLs do SDL, `img/`, `font/`, `music/`, `sounds/`) ficam em `build/debug/bin`, e ele pode ser aberto de qualquer pasta.
+
+### SDL3
+
+Se o CMake não encontrar o SDL3 instalado, ele baixa e compila o SDL3, o SDL3_image, o SDL3_ttf e o SDL3_mixer junto com o projeto. Isso leva alguns minutos, só na primeira vez.
+
+Para usar um SDL3 já instalado, passe o caminho em `CMAKE_PREFIX_PATH`. No Windows com MinGW, os pacotes `*-devel-*-mingw` dos releases oficiais, com a pasta `x86_64-w64-mingw32` de cada um mesclada em `C:\SDL3`, já têm um preset pronto:
+
+```sh
+cmake --preset debug-local-sdl
+cmake --build --preset debug-local-sdl
+```
 
 ### VS Code
 
-O repositório traz a configuração em `.vscode/` (extensões C/C++ e Makefile Tools):
+Com as extensões C/C++ e CMake Tools:
 
-- **Ctrl+Shift+B** compila.
+- **Ctrl+Shift+B** configura e compila (preset `debug-local-sdl`).
 - **F5** compila e abre o jogo no depurador (gdb).
-- O IntelliSense já aponta para `C:\SDL3\include` e para o GCC em `C:\mingw64`.
+- O IntelliSense lê o `build/debug/compile_commands.json` gerado pelo CMake.

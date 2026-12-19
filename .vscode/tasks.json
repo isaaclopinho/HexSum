@@ -7,26 +7,28 @@
     },
     "tasks": [
         {
+            "label": "configure",
+            "type": "shell",
+            "command": "cmake",
+            "args": ["--preset", "debug-local-sdl"],
+            "problemMatcher": []
+        },
+        {
             "label": "build",
             "type": "shell",
-            "command": "mingw32-make",
-            "args": ["-j8"],
+            "command": "cmake",
+            "args": ["--build", "--preset", "debug-local-sdl"],
+            "dependsOn": "configure",
             "group": { "kind": "build", "isDefault": true },
             "problemMatcher": ["$gcc"]
         },
         {
             "label": "run",
             "type": "shell",
-            "command": "mingw32-make",
-            "args": ["-j8", "run"],
+            "command": "cmake",
+            "args": ["--build", "--preset", "debug-local-sdl", "--target", "run"],
+            "dependsOn": "configure",
             "problemMatcher": ["$gcc"]
-        },
-        {
-            "label": "clean",
-            "type": "shell",
-            "command": "mingw32-make",
-            "args": ["clean"],
-            "problemMatcher": []
         }
     ]
 }
