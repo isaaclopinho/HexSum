@@ -106,7 +106,10 @@ target_compile_definitions(engine PUBLIC $<$<AND:$<CONFIG:Debug>,$<CXX_COMPILER_
 
 file(GLOB GAME_SOURCES CONFIGURE_DEPENDS game/*.cpp)
 add_executable(hexsum ${GAME_SOURCES})
-set_target_properties(hexsum PROPERTIES OUTPUT_NAME HexSum)
+set_target_properties(hexsum PROPERTIES OUTPUT_NAME HexSum
+	# Release: a window-only program on Windows (no console window next to
+	# the game). Debug builds keep the console for SDL_Log output.
+	WIN32_EXECUTABLE $<CONFIG:Release>)
 target_link_libraries(hexsum PRIVATE engine)
 if(MINGW)
 	# Bundle the GCC runtime instead of shipping its DLLs.
